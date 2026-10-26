@@ -9,12 +9,23 @@ import { CachedEmbeddings } from "./cached-embeddings.js";
 // cache key is content-hash-only (no model in the key) — swapping models
 // silently without bumping this would serve stale vectors from a different model.
 export const EMBEDDING_MODEL = "text-embedding-3-small";
+export const DEFAULT_CHUNK_SIZE = 500;
+export const DEFAULT_CHUNK_OVERLAP = 0;
 
-export const createTextSplitter = () =>
-  new RecursiveCharacterTextSplitter({
-    chunkSize: 500, //  (in terms of number of characters)
-    chunkOverlap: 0,
+export function getChunkConfig() {
+  return {
+    chunkSize: Number(process.env.RAG_CHUNK_SIZE ?? DEFAULT_CHUNK_SIZE),
+    chunkOverlap: Number(process.env.RAG_CHUNK_OVERLAP ?? DEFAULT_CHUNK_OVERLAP),
+  };
+}
+
+export const createTextSplitter = () => {
+  const { chunkSize, chunkOverlap } = getChunkConfig();
+  return new RecursiveCharacterTextSplitter({
+    chunkSize, //  (in terms of number of characters)
+    chunkOverlap,
   });
+};
 
 const chat = async (filePath = "./uploads/hbs-lean-startup.pdf", query) => {
   // Get API key from environment

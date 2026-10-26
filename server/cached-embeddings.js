@@ -30,6 +30,19 @@ async function getRedisClient() {
   return redisClient;
 }
 
+export async function closeEmbeddingCache() {
+  if (!redisClient) {
+    return;
+  }
+
+  const client = redisClient;
+  redisClient = null;
+
+  if (client.isOpen) {
+    await client.quit();
+  }
+}
+
 // Hash a chunk's text content to produce a stable cache key.
 // SHA-256 is overkill for collision-avoidance but is fast and deterministic.
 // The model name is folded into the key so switching embedding models can't
