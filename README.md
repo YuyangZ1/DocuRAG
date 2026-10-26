@@ -189,14 +189,15 @@ full writeup.
 | Retrieval — strict hit rate | 40% |
 | RAG-path latency — mean / p50 / p95 | 9.4s / 5.5s / 27.0s |
 | Embedding cache hit rate (post cold-start) | 100% |
+| Document indexing time, cold → warm cache (10 paired runs) | 924 ms → 189 ms (embedding step 784 ms → 46 ms) |
 
 Latency covers the document path only, not the full `/chat` request (web search and
 fusion aren't included). The writeup also covers the findings the numbers surfaced:
-every judged-incorrect answer traced back to a retrieval miss (not a generation failure),
-the Redis cache eliminates ~100% of redundant embedding calls (its latency effect isn't
-measurable from this run, since GPT-5 generation time varies far more between questions),
-the hybrid-ranker's confidence thresholds look miscalibrated against real queries, and
-adding chunk overlap didn't improve accuracy.
+every judged-incorrect answer traced back to a retrieval miss (not a generation failure);
+the Redis cache removes ~94% of embedding time and ~80% of indexing time, which is a
+fixed ~0.7 s and small next to GPT-5 generation; the hybrid-ranker's confidence
+thresholds look miscalibrated against real queries; and neither chunk overlap nor larger
+chunks improved accuracy (3 runs per setting).
 
 ---
 

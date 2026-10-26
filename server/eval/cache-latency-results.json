@@ -1,0 +1,516 @@
+{
+  "generatedAt": "2026-10-26T04:55:22.808Z",
+  "document": {
+    "file": "hbs-lean-startup.pdf",
+    "chunkSize": 500,
+    "chunkOverlap": 0
+  },
+  "embeddingModel": "text-embedding-3-small",
+  "generationModel": "gpt-5",
+  "rounds": 10,
+  "question": {
+    "id": 2,
+    "text": "What is product-market fit?"
+  },
+  "part1Indexing": {
+    "rounds": [
+      {
+        "round": 1,
+        "cold": {
+          "loadMs": 168,
+          "splitMs": 2,
+          "embedMs": 998,
+          "totalMs": 1168,
+          "chunks": 212,
+          "hits": "0/212"
+        },
+        "warm": {
+          "loadMs": 126,
+          "splitMs": 2,
+          "embedMs": 39,
+          "totalMs": 167,
+          "chunks": 212,
+          "hits": "212/212"
+        }
+      },
+      {
+        "round": 2,
+        "cold": {
+          "loadMs": 124,
+          "splitMs": 2,
+          "embedMs": 1042,
+          "totalMs": 1168,
+          "chunks": 212,
+          "hits": "0/212"
+        },
+        "warm": {
+          "loadMs": 117,
+          "splitMs": 3,
+          "embedMs": 67,
+          "totalMs": 186,
+          "chunks": 212,
+          "hits": "212/212"
+        }
+      },
+      {
+        "round": 3,
+        "cold": {
+          "loadMs": 174,
+          "splitMs": 2,
+          "embedMs": 1070,
+          "totalMs": 1246,
+          "chunks": 212,
+          "hits": "0/212"
+        },
+        "warm": {
+          "loadMs": 132,
+          "splitMs": 1,
+          "embedMs": 41,
+          "totalMs": 174,
+          "chunks": 212,
+          "hits": "212/212"
+        }
+      },
+      {
+        "round": 4,
+        "cold": {
+          "loadMs": 117,
+          "splitMs": 2,
+          "embedMs": 662,
+          "totalMs": 782,
+          "chunks": 212,
+          "hits": "0/212"
+        },
+        "warm": {
+          "loadMs": 206,
+          "splitMs": 2,
+          "embedMs": 43,
+          "totalMs": 250,
+          "chunks": 212,
+          "hits": "212/212"
+        }
+      },
+      {
+        "round": 5,
+        "cold": {
+          "loadMs": 143,
+          "splitMs": 2,
+          "embedMs": 1109,
+          "totalMs": 1253,
+          "chunks": 212,
+          "hits": "0/212"
+        },
+        "warm": {
+          "loadMs": 124,
+          "splitMs": 1,
+          "embedMs": 39,
+          "totalMs": 164,
+          "chunks": 212,
+          "hits": "212/212"
+        }
+      },
+      {
+        "round": 6,
+        "cold": {
+          "loadMs": 134,
+          "splitMs": 1,
+          "embedMs": 546,
+          "totalMs": 681,
+          "chunks": 212,
+          "hits": "0/212"
+        },
+        "warm": {
+          "loadMs": 139,
+          "splitMs": 2,
+          "embedMs": 42,
+          "totalMs": 183,
+          "chunks": 212,
+          "hits": "212/212"
+        }
+      },
+      {
+        "round": 7,
+        "cold": {
+          "loadMs": 113,
+          "splitMs": 1,
+          "embedMs": 567,
+          "totalMs": 681,
+          "chunks": 212,
+          "hits": "0/212"
+        },
+        "warm": {
+          "loadMs": 124,
+          "splitMs": 1,
+          "embedMs": 40,
+          "totalMs": 166,
+          "chunks": 212,
+          "hits": "212/212"
+        }
+      },
+      {
+        "round": 8,
+        "cold": {
+          "loadMs": 119,
+          "splitMs": 1,
+          "embedMs": 599,
+          "totalMs": 720,
+          "chunks": 212,
+          "hits": "0/212"
+        },
+        "warm": {
+          "loadMs": 115,
+          "splitMs": 1,
+          "embedMs": 56,
+          "totalMs": 172,
+          "chunks": 212,
+          "hits": "212/212"
+        }
+      },
+      {
+        "round": 9,
+        "cold": {
+          "loadMs": 115,
+          "splitMs": 1,
+          "embedMs": 687,
+          "totalMs": 803,
+          "chunks": 212,
+          "hits": "0/212"
+        },
+        "warm": {
+          "loadMs": 193,
+          "splitMs": 3,
+          "embedMs": 54,
+          "totalMs": 249,
+          "chunks": 212,
+          "hits": "212/212"
+        }
+      },
+      {
+        "round": 10,
+        "cold": {
+          "loadMs": 180,
+          "splitMs": 2,
+          "embedMs": 560,
+          "totalMs": 741,
+          "chunks": 212,
+          "hits": "0/212"
+        },
+        "warm": {
+          "loadMs": 133,
+          "splitMs": 1,
+          "embedMs": 41,
+          "totalMs": 175,
+          "chunks": 212,
+          "hits": "212/212"
+        }
+      }
+    ],
+    "summary": {
+      "cold": {
+        "loadMs": {
+          "n": 10,
+          "mean": 139,
+          "median": 129,
+          "min": 113,
+          "max": 180
+        },
+        "splitMs": {
+          "n": 10,
+          "mean": 2,
+          "median": 2,
+          "min": 1,
+          "max": 2
+        },
+        "embedMs": {
+          "n": 10,
+          "mean": 784,
+          "median": 675,
+          "min": 546,
+          "max": 1109
+        },
+        "totalMs": {
+          "n": 10,
+          "mean": 924,
+          "median": 793,
+          "min": 681,
+          "max": 1253
+        }
+      },
+      "warm": {
+        "loadMs": {
+          "n": 10,
+          "mean": 141,
+          "median": 129,
+          "min": 115,
+          "max": 206
+        },
+        "splitMs": {
+          "n": 10,
+          "mean": 2,
+          "median": 2,
+          "min": 1,
+          "max": 3
+        },
+        "embedMs": {
+          "n": 10,
+          "mean": 46,
+          "median": 42,
+          "min": 39,
+          "max": 67
+        },
+        "totalMs": {
+          "n": 10,
+          "mean": 189,
+          "median": 175,
+          "min": 164,
+          "max": 250
+        }
+      },
+      "embedSavedPerRoundMs": {
+        "n": 10,
+        "mean": 738,
+        "median": 626,
+        "min": 504,
+        "max": 1070
+      },
+      "roundsWhereWarmEmbedFaster": 10
+    }
+  },
+  "part2RagPath": {
+    "rounds": [
+      {
+        "round": 1,
+        "cold": {
+          "buildMs": 1302,
+          "answerMs": 3503,
+          "totalMs": 4805,
+          "hits": "0/212",
+          "answer": "Product-market fit is when a venture has the right product for its target market, evidenced by demonstrated demand from early adopters and solid profit potential. It means key business model hypotheses are validated and the product profitably meets customers’ needs. At this point, the startup can begin scaling."
+        },
+        "warm": {
+          "buildMs": 182,
+          "answerMs": 3243,
+          "totalMs": 3425,
+          "hits": "212/212",
+          "answer": "Product-market fit is when a venture has validated its key business model hypotheses and has the right product for its market—one that shows demonstrated demand from early adopters and solid profit potential. At this point, the product profitably meets target customers’ needs and the startup can commence scaling."
+        }
+      },
+      {
+        "round": 2,
+        "cold": {
+          "buildMs": 743,
+          "answerMs": 2256,
+          "totalMs": 2999,
+          "hits": "0/212",
+          "answer": "Product-market fit is when a startup has validated its key business model hypotheses and has the right product for its market—one that shows demonstrated demand from early adopters and solid profit potential. In practice, it means the product profitably meets the target customers’ needs. Lean startups wait to scale until they achieve product-market fit."
+        },
+        "warm": {
+          "buildMs": 227,
+          "answerMs": 2245,
+          "totalMs": 2472,
+          "hits": "212/212",
+          "answer": "Product-market fit is when a venture has validated its key business model hypotheses and built a product that profitably meets the target market’s needs. It’s evidenced by demonstrated demand from early adopters and solid profit potential, signaling the startup can begin scaling."
+        }
+      },
+      {
+        "round": 3,
+        "cold": {
+          "buildMs": 734,
+          "answerMs": 2533,
+          "totalMs": 3267,
+          "hits": "0/212",
+          "answer": "Product–market fit is when a startup has validated its key business-model hypotheses and has the right product for its market—one with demonstrated demand from early adopters and solid profit potential. In short, the product profitably meets the target customers’ needs. Achieving product–market fit is the signal to begin scaling."
+        },
+        "warm": {
+          "buildMs": 181,
+          "answerMs": 2379,
+          "totalMs": 2561,
+          "hits": "212/212",
+          "answer": "Product-market fit is when a startup has validated its key business model hypotheses and has a product that profitably meets the needs of its target customers. It’s evidenced by demonstrated demand from early adopters and solid profit potential. Reaching it means the venture can commence scaling."
+        }
+      },
+      {
+        "round": 4,
+        "cold": {
+          "buildMs": 711,
+          "answerMs": 2705,
+          "totalMs": 3416,
+          "hits": "0/212",
+          "answer": "Product-market fit is when a startup has the right product for its market—validated by demonstrated demand from early adopters and solid profit potential—so it can begin scaling."
+        },
+        "warm": {
+          "buildMs": 240,
+          "answerMs": 2204,
+          "totalMs": 2445,
+          "hits": "212/212",
+          "answer": "Product-market fit is when a startup has validated its key business model hypotheses and has a product that profitably meets the target market’s needs, with demonstrated demand from early adopters. At this point, the venture shows solid profit potential and can begin scaling."
+        }
+      },
+      {
+        "round": 5,
+        "cold": {
+          "buildMs": 859,
+          "answerMs": 2913,
+          "totalMs": 3772,
+          "hits": "0/212",
+          "answer": "Product-market fit is when a venture has the right product for its market—demonstrated by early-adopter demand and solid profit potential. It means the product profitably meets target customers’ needs and key business model hypotheses are validated. At this point, the startup can begin scaling."
+        },
+        "warm": {
+          "buildMs": 213,
+          "answerMs": 2631,
+          "totalMs": 2844,
+          "hits": "212/212",
+          "answer": "Product-market fit is when a venture has the right product for its market—demonstrated by demand from early adopters and solid profit potential. It means key business model hypotheses have been validated and the startup can begin scaling."
+        }
+      },
+      {
+        "round": 6,
+        "cold": {
+          "buildMs": 769,
+          "answerMs": 2853,
+          "totalMs": 3623,
+          "hits": "0/212",
+          "answer": "Product–market fit is when a venture has the right product for its market—validated through MVP tests—with demonstrated demand from early adopters and solid profit potential. In other words, it has a product that profitably meets the target customers’ needs. At this point, the startup can begin scaling."
+        },
+        "warm": {
+          "buildMs": 200,
+          "answerMs": 3909,
+          "totalMs": 4108,
+          "hits": "212/212",
+          "answer": "Product-market fit is when a venture has the right product for its market—evidenced by demonstrated demand from early adopters and solid profit potential. It implies key business model hypotheses are validated and the startup can begin scaling."
+        }
+      },
+      {
+        "round": 7,
+        "cold": {
+          "buildMs": 1095,
+          "answerMs": 2580,
+          "totalMs": 3675,
+          "hits": "0/212",
+          "answer": "Product-market fit is when a startup has the right product for its market—evidenced by demonstrated demand from early adopters and solid profit potential. It means the product profitably meets target customers’ needs and the venture can begin scaling."
+        },
+        "warm": {
+          "buildMs": 178,
+          "answerMs": 2635,
+          "totalMs": 2812,
+          "hits": "212/212",
+          "answer": "Product-market fit is when a startup has validated its key business model hypotheses and has the right product for its market—showing demonstrated demand from early adopters and solid profit potential. It means the product profitably meets the target customers’ needs. At this point, the startup can commence scaling."
+        }
+      },
+      {
+        "round": 8,
+        "cold": {
+          "buildMs": 664,
+          "answerMs": 2012,
+          "totalMs": 2676,
+          "hits": "0/212",
+          "answer": "Product-market fit is when a startup has the right product for its market—validated by demonstrated demand from early adopters and solid profit potential—so it profitably meets target customers’ needs. At this point, key business model hypotheses have been validated and the company can begin scaling."
+        },
+        "warm": {
+          "buildMs": 192,
+          "answerMs": 2413,
+          "totalMs": 2605,
+          "hits": "212/212",
+          "answer": "Product-market fit is when a venture has the right product for its market—demonstrated by strong early-adopter demand and solid profit potential—so it profitably meets target customers’ needs. At this point, key business model hypotheses are validated and the startup can begin scaling."
+        }
+      },
+      {
+        "round": 9,
+        "cold": {
+          "buildMs": 869,
+          "answerMs": 2354,
+          "totalMs": 3223,
+          "hits": "0/212",
+          "answer": "Product-market fit is when a venture has the right product for its market—one that profitably meets target customers’ needs and shows demonstrated demand from early adopters. It’s achieved after validating key business model hypotheses (often via MVP tests). Reaching it signals the startup is ready to scale."
+        },
+        "warm": {
+          "buildMs": 200,
+          "answerMs": 2056,
+          "totalMs": 2256,
+          "hits": "212/212",
+          "answer": "Product-market fit is when a startup has validated its key business model hypotheses and has the right product for its market—one that shows demonstrated demand from early adopters and solid profit potential. In practice, it means the product profitably meets the target customers’ needs. At this point, the venture can begin scaling."
+        }
+      },
+      {
+        "round": 10,
+        "cold": {
+          "buildMs": 777,
+          "answerMs": 3090,
+          "totalMs": 3867,
+          "hits": "0/212",
+          "answer": "Product-market fit is when a startup has validated its key business model hypotheses and has the right product for its market—evidenced by demonstrated demand from early adopters and solid profit potential. At this point, the product profitably meets target customers’ needs and the startup can begin scaling."
+        },
+        "warm": {
+          "buildMs": 208,
+          "answerMs": 2467,
+          "totalMs": 2675,
+          "hits": "212/212",
+          "answer": "Product-market fit is when a startup has validated its key business model hypotheses and has the right product for its market—one that profitably meets target customers’ needs, shows demonstrated demand from early adopters, and has solid profit potential. At this point, the startup can begin scaling."
+        }
+      }
+    ],
+    "summary": {
+      "cold": {
+        "buildMs": {
+          "n": 10,
+          "mean": 852,
+          "median": 773,
+          "min": 664,
+          "max": 1302
+        },
+        "answerMs": {
+          "n": 10,
+          "mean": 2680,
+          "median": 2643,
+          "min": 2012,
+          "max": 3503
+        },
+        "totalMs": {
+          "n": 10,
+          "mean": 3532,
+          "median": 3520,
+          "min": 2676,
+          "max": 4805
+        }
+      },
+      "warm": {
+        "buildMs": {
+          "n": 10,
+          "mean": 202,
+          "median": 200,
+          "min": 178,
+          "max": 240
+        },
+        "answerMs": {
+          "n": 10,
+          "mean": 2618,
+          "median": 2440,
+          "min": 2056,
+          "max": 3909
+        },
+        "totalMs": {
+          "n": 10,
+          "mean": 2820,
+          "median": 2640,
+          "min": 2256,
+          "max": 4108
+        }
+      },
+      "totalSavedPerRoundMs": {
+        "n": 10,
+        "mean": 712,
+        "median": 896,
+        "min": -485,
+        "max": 1380
+      },
+      "roundsWhereWarmTotalFaster": 9
+    }
+  },
+  "usage": {
+    "calls": 20,
+    "inputTokens": 11140,
+    "cachedInputTokens": 0,
+    "outputTokens": 5115,
+    "estimatedCostUsd": 0.0651
+  }
+}

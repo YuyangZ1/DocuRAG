@@ -53,8 +53,9 @@ single run at chunkSize=750/overlap=100 (`results-750-100.json`) shows exactly t
 cold 5.2s vs. warm average 6.4s — the same method would "prove" the cache made things
 slower. The defensible claim is "the cache eliminates ~100% of redundant embedding
 calls." Measuring its latency effect properly needs the same question run cold and warm,
-repeated, plus timing of the embedding step on its own. If latency is the goal, the LLM
-call, not the embedding step, is where the next optimization should go.
+repeated, plus timing of the embedding step on its own — done in the follow-up below.
+If latency is the goal, the LLM call, not the embedding step, is where the next
+optimization should go.
 
 **3. The hybrid-ranker's confidence thresholds may be miscalibrated against real queries.**
 `hybrid-ranker.js` treats confidence ≥0.75 as "trust the document" (`document_primary`).
@@ -67,24 +68,96 @@ design intends. This is worth re-tuning with a labeled eval set per the original
 comment in `hybrid-ranker.js` ("thresholds chosen empirically... can be tuned per-corpus
 if needed") — this data suggests they should be.
 
+## Follow-up: measuring the cache's latency effect properly
+
+Finding #2 above says the original run couldn't support a latency number. This follow-up
+measures it with a paired design instead (`run-cache-latency.js`, run 2026-10-26, raw
+data in `cache-latency-results.json`, console log in `cache-latency.log`).
+
+**Method.** Same document (500/0 chunking, 212 chunks), same process, 10 rounds. Each
+round: flush the Redis embedding keys, run once **cold**, then immediately run the exact
+same thing again **warm**. One untimed warm-up pass first, so first-call module/PDF
+parsing overhead doesn't land in round 1. Two things were measured:
+
+- **Part 1 — indexing only** (no GPT-5): load PDF → split → embed all chunks, each step
+  timed separately. This is exactly what `POST /upload` now does, and the only step the
+  cache touches.
+- **Part 2 — RAG path for one fixed question** (Q2, "What is product-market fit?"):
+  build the vector store + retrieve + answer with GPT-5, i.e. what `chat()` does.
+
+**Part 1 results — indexing (mean over 10 rounds; median in brackets)**
+
+| Step | Cold (cache flushed) | Warm (212/212 hits) |
+|---|---|---|
+| Load PDF | 139 ms (129) | 141 ms (129) |
+| Split into chunks | 2 ms (2) | 2 ms (2) |
+| **Embed chunks** | **784 ms (675)** | **46 ms (42)** |
+| **Total indexing** | **924 ms (793)** | **189 ms (175)** |
+
+Warm was faster in 10/10 rounds. The cache cuts the embedding step by ~94% (784 → 46 ms)
+and total indexing time by ~80% (≈4.9×), because once embedding is gone what's left is
+mostly PDF parsing, which the cache doesn't affect.
+
+**Part 2 results — one question, full RAG path (mean; median in brackets)**
+
+| | Cold | Warm |
+|---|---|---|
+| Build vector store | 852 ms (773) | 202 ms (200) |
+| GPT-5 answer | 2,680 ms (2,643) | 2,618 ms (2,440) |
+| **Total** | **3,532 ms (3,520)** | **2,820 ms (2,640)** |
+
+Warm was faster in 9/10 rounds (saving ~0.7 s on average); in the remaining round GPT-5
+happened to take 1.3 s longer on the warm call, which outweighed the cache saving.
+
+**How to read this.**
+- The cache saves a fixed ~0.6–0.7 s per index build. How much that matters depends
+  entirely on how long GPT-5 takes: Q2 has a short answer (~2.6 s generation), so here the
+  saving is ~20% of the RAG path. Across the 25-question set, mean RAG-path latency was
+  9.4 s, so for a typical question the same 0.7 s is under 10%. The 20% figure is
+  specific to this short question and shouldn't be generalized.
+- Since the server now builds the vector store once per upload (not per question),
+  per-question latency no longer includes indexing at all. Where the cache now pays off
+  is at upload time — re-uploading a document, or re-indexing after a server restart —
+  which is exactly the Part 1 number.
+- Estimated GPT-5 spend for this run: ~$0.07 (20 calls), tracked by `usage-tracker.js`.
+
 ## Follow-up: does chunk overlap fix the retrieval misses?
 
 Finding #1 suggested `chunkOverlap: 0` might be splitting facts across chunk boundaries.
 `run-chunking-sweep.js` reruns the same 25 questions through `chat.js` with different
-chunk settings (Redis flushed before each run; raw data in `chunking-sweep-results.json`):
+chunk settings, 3 runs per setting (Redis flushed before each run; raw data in
+`chunking-sweep-results.json`).
+
+**Run history.** 500/0 and 500/50 (3 runs each) and the first runs of 500/100 and 750/100
+were done on 2026-09-08 (the first 750/100 run via `run-eval.js`, imported from
+`results-750-100.json`). The 2nd and 3rd runs of 500/100 and 750/100 were added on
+2026-10-26 with `--append --configs 500_100,750_100 --runs 2` (log in
+`chunking-topup.log`; estimated GPT-5 spend ~$0.63 for 200 calls). Same code path, same
+questions, same judge prompt.
 
 | chunkSize / overlap | Runs | Answer accuracy (mean, range) | Avg. coverage | Strict hit rate | Failed in every run |
 |---|---|---|---|---|---|
 | 500 / 0 (baseline) | 3 | 86.7% (84–88%) | 61.4% | 40% | Q14, Q21 |
 | 500 / 50 | 3 | 84.0% (84–84%) | 62.7% | 44% | Q14, Q16, Q21 |
-| 500 / 100 | 1 | 84% | 62.7% | 44% | — (single run) |
-| 750 / 100 | 1 | 84% | 66.4% | 44% | — (single run, `results-750-100.json`) |
+| 500 / 100 | 3 | 85.3% (84–88%) | 62.7% | 44% | Q14, Q21 |
+| 750 / 100 | 3 | 84.0% (84–84%) | 66.4% | 44% | Q1, Q3, Q21 |
 
-Overlap nudges retrieval coverage up by 1–5 points but doesn't move answer accuracy, and
-Q14/Q21 fail under every setting — so boundary splitting is not what's behind those
-misses. The baseline's own 84–88% spread across 3 identical runs is as large as any
-difference between configs, which is why single-run rows (500/100, 750/100) shouldn't be
-compared directly against the 3-run rows.
+What the data says:
+- **No setting beats the baseline on accuracy.** Every config lands in 84–88%, which is
+  the same spread the baseline shows across 3 identical runs — config differences are
+  within run-to-run noise.
+- **Retrieval moves a little, deterministically.** Coverage is identical across the 3
+  runs of each config (retrieval has no randomness; the run-to-run variation is all in
+  GPT-5 generation and judging). Overlap lifts coverage 61.4% → 62.7% and strict hit
+  rate 40% → 44%; bigger chunks lift coverage to 66.4%, but none of it shows up as more
+  correct answers.
+- **Bigger chunks trade failures rather than remove them.** 750/100 fixes Q14 (fails in
+  every run of every 500-size config) but newly fails Q1 and Q3 in every run. Q21 fails
+  under every setting. So the remaining misses aren't caused by facts being split at
+  chunk boundaries; better retrieval (e.g. a reranker or hybrid keyword search) is the
+  more promising next step than further chunk tuning.
+- Latency isn't compared across configs here: the runs were done on different days, and
+  GPT-5 response time varied between those days more than chunking could affect it.
 
 ## An honest caveat about the 88% accuracy number
 

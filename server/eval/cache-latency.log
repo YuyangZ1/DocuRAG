@@ -1,0 +1,163 @@
+[Redis] connected
+=== Part 1: indexing only, 10 rounds (cold → warm) ===
+[P1 r1] cold embed 998ms (0/212) total 1168ms | warm embed 39ms (212/212) total 167ms
+[P1 r2] cold embed 1042ms (0/212) total 1168ms | warm embed 67ms (212/212) total 186ms
+[P1 r3] cold embed 1070ms (0/212) total 1246ms | warm embed 41ms (212/212) total 174ms
+[P1 r4] cold embed 662ms (0/212) total 782ms | warm embed 43ms (212/212) total 250ms
+[P1 r5] cold embed 1109ms (0/212) total 1253ms | warm embed 39ms (212/212) total 164ms
+[P1 r6] cold embed 546ms (0/212) total 681ms | warm embed 42ms (212/212) total 183ms
+[P1 r7] cold embed 567ms (0/212) total 681ms | warm embed 40ms (212/212) total 166ms
+[P1 r8] cold embed 599ms (0/212) total 720ms | warm embed 56ms (212/212) total 172ms
+[P1 r9] cold embed 687ms (0/212) total 803ms | warm embed 54ms (212/212) total 249ms
+[P1 r10] cold embed 560ms (0/212) total 741ms | warm embed 41ms (212/212) total 175ms
+
+=== Part 2: full RAG path, Q2, 10 rounds (cold → warm) ===
+[P2 r1] cold build 1302ms + answer 3503ms = 4805ms | warm build 182ms + answer 3243ms = 3425ms | est. $0.0078
+[P2 r2] cold build 743ms + answer 2256ms = 2999ms | warm build 227ms + answer 2245ms = 2472ms | est. $0.0131
+[P2 r3] cold build 734ms + answer 2533ms = 3267ms | warm build 181ms + answer 2379ms = 2561ms | est. $0.0184
+[P2 r4] cold build 711ms + answer 2705ms = 3416ms | warm build 240ms + answer 2204ms = 2445ms | est. $0.0247
+[P2 r5] cold build 859ms + answer 2913ms = 3772ms | warm build 213ms + answer 2631ms = 2844ms | est. $0.0311
+[P2 r6] cold build 769ms + answer 2853ms = 3623ms | warm build 200ms + answer 3909ms = 4108ms | est. $0.0395
+[P2 r7] cold build 1095ms + answer 2580ms = 3675ms | warm build 178ms + answer 2635ms = 2812ms | est. $0.0473
+[P2 r8] cold build 664ms + answer 2012ms = 2676ms | warm build 192ms + answer 2413ms = 2605ms | est. $0.0532
+[P2 r9] cold build 869ms + answer 2354ms = 3223ms | warm build 200ms + answer 2056ms = 2256ms | est. $0.0592
+[P2 r10] cold build 777ms + answer 3090ms = 3867ms | warm build 208ms + answer 2467ms = 2675ms | est. $0.0651
+
+=== SUMMARY ===
+{
+  "part1": {
+    "cold": {
+      "loadMs": {
+        "n": 10,
+        "mean": 139,
+        "median": 129,
+        "min": 113,
+        "max": 180
+      },
+      "splitMs": {
+        "n": 10,
+        "mean": 2,
+        "median": 2,
+        "min": 1,
+        "max": 2
+      },
+      "embedMs": {
+        "n": 10,
+        "mean": 784,
+        "median": 675,
+        "min": 546,
+        "max": 1109
+      },
+      "totalMs": {
+        "n": 10,
+        "mean": 924,
+        "median": 793,
+        "min": 681,
+        "max": 1253
+      }
+    },
+    "warm": {
+      "loadMs": {
+        "n": 10,
+        "mean": 141,
+        "median": 129,
+        "min": 115,
+        "max": 206
+      },
+      "splitMs": {
+        "n": 10,
+        "mean": 2,
+        "median": 2,
+        "min": 1,
+        "max": 3
+      },
+      "embedMs": {
+        "n": 10,
+        "mean": 46,
+        "median": 42,
+        "min": 39,
+        "max": 67
+      },
+      "totalMs": {
+        "n": 10,
+        "mean": 189,
+        "median": 175,
+        "min": 164,
+        "max": 250
+      }
+    },
+    "embedSavedPerRoundMs": {
+      "n": 10,
+      "mean": 738,
+      "median": 626,
+      "min": 504,
+      "max": 1070
+    },
+    "roundsWhereWarmEmbedFaster": 10
+  },
+  "part2": {
+    "cold": {
+      "buildMs": {
+        "n": 10,
+        "mean": 852,
+        "median": 773,
+        "min": 664,
+        "max": 1302
+      },
+      "answerMs": {
+        "n": 10,
+        "mean": 2680,
+        "median": 2643,
+        "min": 2012,
+        "max": 3503
+      },
+      "totalMs": {
+        "n": 10,
+        "mean": 3532,
+        "median": 3520,
+        "min": 2676,
+        "max": 4805
+      }
+    },
+    "warm": {
+      "buildMs": {
+        "n": 10,
+        "mean": 202,
+        "median": 200,
+        "min": 178,
+        "max": 240
+      },
+      "answerMs": {
+        "n": 10,
+        "mean": 2618,
+        "median": 2440,
+        "min": 2056,
+        "max": 3909
+      },
+      "totalMs": {
+        "n": 10,
+        "mean": 2820,
+        "median": 2640,
+        "min": 2256,
+        "max": 4108
+      }
+    },
+    "totalSavedPerRoundMs": {
+      "n": 10,
+      "mean": 712,
+      "median": 896,
+      "min": -485,
+      "max": 1380
+    },
+    "roundsWhereWarmTotalFaster": 9
+  },
+  "usage": {
+    "calls": 20,
+    "inputTokens": 11140,
+    "cachedInputTokens": 0,
+    "outputTokens": 5115,
+    "estimatedCostUsd": 0.0651
+  }
+}
+
+Written to /Users/cheriezhou/Desktop/DocuRAG/server/eval/cache-latency-results.json

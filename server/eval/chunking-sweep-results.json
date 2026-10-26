@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-09-08T10:54:47.419Z",
+  "generatedAt": "2026-10-26T05:06:51.506Z",
   "pipeline": "server/chat.js",
   "embeddingModel": "text-embedding-3-small",
   "judgeModel": "gpt-5",
@@ -213,6 +213,141 @@
         21
       ],
       "totalWallClockMs": 263045
+    },
+    {
+      "config": "750_100",
+      "chunkSize": 750,
+      "chunkOverlap": 100,
+      "runIndex": 1,
+      "queryCount": 25,
+      "errorCount": 0,
+      "retrievalCoverage": 0.664,
+      "strictHitRate": 0.44,
+      "answerAccuracy": 0.84,
+      "correct": 21,
+      "total": 25,
+      "medianLatencyMs": 4713,
+      "latencyMs": {
+        "mean": 6386.52,
+        "median": 4713,
+        "min": 2041,
+        "max": 28613
+      },
+      "failedQuestionIds": [
+        1,
+        3,
+        11,
+        21
+      ],
+      "totalWallClockMs": 233332,
+      "importedFrom": "eval/results-750-100.json"
+    },
+    {
+      "config": "500_100",
+      "chunkSize": 500,
+      "chunkOverlap": 100,
+      "runIndex": 2,
+      "queryCount": 25,
+      "errorCount": 0,
+      "retrievalCoverage": 0.627,
+      "strictHitRate": 0.44,
+      "answerAccuracy": 0.88,
+      "correct": 22,
+      "total": 25,
+      "medianLatencyMs": 2865,
+      "latencyMs": {
+        "mean": 4354.16,
+        "median": 2865,
+        "min": 1695,
+        "max": 16662
+      },
+      "failedQuestionIds": [
+        11,
+        14,
+        21
+      ],
+      "totalWallClockMs": 153518
+    },
+    {
+      "config": "500_100",
+      "chunkSize": 500,
+      "chunkOverlap": 100,
+      "runIndex": 3,
+      "queryCount": 25,
+      "errorCount": 0,
+      "retrievalCoverage": 0.627,
+      "strictHitRate": 0.44,
+      "answerAccuracy": 0.84,
+      "correct": 21,
+      "total": 25,
+      "medianLatencyMs": 3195,
+      "latencyMs": {
+        "mean": 4936.52,
+        "median": 3195,
+        "min": 1950,
+        "max": 20748
+      },
+      "failedQuestionIds": [
+        3,
+        14,
+        16,
+        21
+      ],
+      "totalWallClockMs": 173519
+    },
+    {
+      "config": "750_100",
+      "chunkSize": 750,
+      "chunkOverlap": 100,
+      "runIndex": 2,
+      "queryCount": 25,
+      "errorCount": 0,
+      "retrievalCoverage": 0.664,
+      "strictHitRate": 0.44,
+      "answerAccuracy": 0.84,
+      "correct": 21,
+      "total": 25,
+      "medianLatencyMs": 2729,
+      "latencyMs": {
+        "mean": 3371.48,
+        "median": 2729,
+        "min": 1743,
+        "max": 10467
+      },
+      "failedQuestionIds": [
+        1,
+        3,
+        4,
+        21
+      ],
+      "totalWallClockMs": 125357
+    },
+    {
+      "config": "750_100",
+      "chunkSize": 750,
+      "chunkOverlap": 100,
+      "runIndex": 3,
+      "queryCount": 25,
+      "errorCount": 0,
+      "retrievalCoverage": 0.664,
+      "strictHitRate": 0.44,
+      "answerAccuracy": 0.84,
+      "correct": 21,
+      "total": 25,
+      "medianLatencyMs": 2848,
+      "latencyMs": {
+        "mean": 3638.28,
+        "median": 2848,
+        "min": 1848,
+        "max": 11960
+      },
+      "failedQuestionIds": [
+        1,
+        3,
+        4,
+        21
+      ],
+      "totalWallClockMs": 133141
     }
   ],
   "configSummaries": [
@@ -337,11 +472,11 @@
       "config": "500_100",
       "chunkSize": 500,
       "chunkOverlap": 100,
-      "runs": 1,
-      "avgAnswerAccuracy": 0.84,
+      "runs": 3,
+      "avgAnswerAccuracy": 0.853,
       "answerAccuracyRange": {
         "min": 0.84,
-        "max": 0.84
+        "max": 0.88
       },
       "avgRetrievalCoverage": 0.627,
       "retrievalCoverageRange": {
@@ -353,15 +488,13 @@
         "min": 0.44,
         "max": 0.44
       },
-      "avgMedianLatencyMs": 4522,
+      "avgMedianLatencyMs": 3527,
       "medianLatencyRangeMs": {
-        "min": 4522,
+        "min": 2865,
         "max": 4522
       },
       "persistentFailedQuestionIds": [
-        11,
         14,
-        16,
         21
       ],
       "failedQuestionIdsByRun": [
@@ -373,6 +506,23 @@
             16,
             21
           ]
+        },
+        {
+          "runIndex": 2,
+          "failedQuestionIds": [
+            11,
+            14,
+            21
+          ]
+        },
+        {
+          "runIndex": 3,
+          "failedQuestionIds": [
+            3,
+            14,
+            16,
+            21
+          ]
         }
       ]
     },
@@ -380,17 +530,61 @@
       "config": "750_100",
       "chunkSize": 750,
       "chunkOverlap": 100,
-      "runs": 0,
-      "avgAnswerAccuracy": null,
-      "answerAccuracyRange": null,
-      "avgRetrievalCoverage": null,
-      "retrievalCoverageRange": null,
-      "avgStrictHitRate": null,
-      "strictHitRateRange": null,
-      "avgMedianLatencyMs": null,
-      "medianLatencyRangeMs": null,
-      "persistentFailedQuestionIds": [],
-      "failedQuestionIdsByRun": []
+      "runs": 3,
+      "avgAnswerAccuracy": 0.84,
+      "answerAccuracyRange": {
+        "min": 0.84,
+        "max": 0.84
+      },
+      "avgRetrievalCoverage": 0.664,
+      "retrievalCoverageRange": {
+        "min": 0.664,
+        "max": 0.664
+      },
+      "avgStrictHitRate": 0.44,
+      "strictHitRateRange": {
+        "min": 0.44,
+        "max": 0.44
+      },
+      "avgMedianLatencyMs": 3430,
+      "medianLatencyRangeMs": {
+        "min": 2729,
+        "max": 4713
+      },
+      "persistentFailedQuestionIds": [
+        1,
+        3,
+        21
+      ],
+      "failedQuestionIdsByRun": [
+        {
+          "runIndex": 1,
+          "failedQuestionIds": [
+            1,
+            3,
+            11,
+            21
+          ]
+        },
+        {
+          "runIndex": 2,
+          "failedQuestionIds": [
+            1,
+            3,
+            4,
+            21
+          ]
+        },
+        {
+          "runIndex": 3,
+          "failedQuestionIds": [
+            1,
+            3,
+            4,
+            21
+          ]
+        }
+      ]
     }
   ],
   "rawRuns": [
@@ -3307,6 +3501,2083 @@
           "judgeVerdict": "correct",
           "judgeReason": "It correctly identifies MVPs and pivots and their roles in testing hypotheses and changing business model elements when tests fail.",
           "generatedAnswer": "Minimum viable products to efficiently test business model hypotheses, and pivots to change business model elements when those hypotheses fail."
+        }
+      ]
+    },
+    {
+      "summary": {
+        "config": "750_100",
+        "chunkSize": 750,
+        "chunkOverlap": 100,
+        "runIndex": 1,
+        "queryCount": 25,
+        "errorCount": 0,
+        "retrievalCoverage": 0.664,
+        "strictHitRate": 0.44,
+        "answerAccuracy": 0.84,
+        "correct": 21,
+        "total": 25,
+        "medianLatencyMs": 4713,
+        "latencyMs": {
+          "mean": 6386.52,
+          "median": 4713,
+          "min": 2041,
+          "max": 28613
+        },
+        "failedQuestionIds": [
+          1,
+          3,
+          11,
+          21
+        ],
+        "totalWallClockMs": 233332,
+        "importedFrom": "eval/results-750-100.json"
+      },
+      "results": [
+        {
+          "id": 1,
+          "question": "What is a minimum viable product (MVP) according to this note?",
+          "latencyMs": 5248,
+          "embedCacheHitPct": 0,
+          "embedCacheHits": "0/148",
+          "ragConfidence": 0.663,
+          "retrievalCoverage": 0.5,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "Build-Measure-Learn"
+          ],
+          "judgeVerdict": "incorrect",
+          "judgeReason": "Omits Build-Measure-Learn and features, and changes purpose from testing a business model hypothesis to disproving a generic hypothesis.",
+          "generatedAnswer": "A minimum viable product is the smallest set of activities needed to rigorously disprove a hypothesis."
+        },
+        {
+          "id": 2,
+          "question": "What is product-market fit?",
+          "latencyMs": 4313,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.48,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "Includes right product, early-adopter demand, solid profit potential, and value to key stakeholders.",
+          "generatedAnswer": "Product-market fit occurs when a venture has the right product for its market—one with demonstrated demand from early adopters and solid profit potential. It delivers adequate value to customers, employees, partners, and investors. At this point the product profitably meets target customers’ needs and the startup can begin scaling."
+        },
+        {
+          "id": 3,
+          "question": "What are the three alternative approaches to lean startup mentioned in the note (besides hypothesis-driven entrepreneurship)?",
+          "latencyMs": 28613,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.737,
+          "retrievalCoverage": 0,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "Build-It-And-They-Will-Come",
+            "Waterfall Planning",
+            "Just Do It"
+          ],
+          "judgeVerdict": "incorrect",
+          "judgeReason": "It only mentions one approach and omits Waterfall Planning and Just Do It!.",
+          "generatedAnswer": "I only see one explicitly named: “Build It And They Will Come.”  \nThe other two alternative approaches aren’t included in the provided excerpt, so I don’t know them from this context.  \nIf you share more of Appendix A, I can identify all three."
+        },
+        {
+          "id": 4,
+          "question": "What four elements make up a business model according to the note?",
+          "latencyMs": 11868,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.574,
+          "retrievalCoverage": 0.25,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "Go-To-Market Plan",
+            "Technology & Operations Management",
+            "Cash Flow Formula"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "Lists the same four elements with slightly different wording; only ‘cash flow formula’ is phrased as ‘profit formula’ but conceptually aligns.",
+          "generatedAnswer": "Customer value proposition, technology and operations (activity configuration), go-to-market (channels/customer acquisition), and the profit formula (revenue model and cost structure)."
+        },
+        {
+          "id": 5,
+          "question": "Who coined the term \"lean startup\"?",
+          "latencyMs": 5001,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.657,
+          "retrievalCoverage": 0.5,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "coined the term"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "It matches the reference: Eric Ries coined the term.",
+          "generatedAnswer": "Eric Ries coined the term “lean startup.”"
+        },
+        {
+          "id": 6,
+          "question": "What rental rate did Rent the Runway's PDF-trial MVP achieve?",
+          "latencyMs": 2041,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.534,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "The generated answer matches the 5% rate in the reference.",
+          "generatedAnswer": "5% rental rate."
+        },
+        {
+          "id": 7,
+          "question": "What feature did IMVU's MVP intentionally leave out to constrain functionality?",
+          "latencyMs": 3478,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.561,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "Matches the reference: ambulation was omitted and users teleported instead.",
+          "generatedAnswer": "The ability for avatars to walk (ambulation) between locations; users teleported instead."
+        },
+        {
+          "id": 8,
+          "question": "How did Aardvark's \"mechanical Turk\" MVP work?",
+          "latencyMs": 3582,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.46,
+          "retrievalCoverage": 0.67,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "human operators"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "It correctly states that human operators (not algorithms) routed SMS questions to people in users’ social networks.",
+          "generatedAnswer": "Aardvark’s MVP used human operators behind the scenes to manually route users’ SMS-submitted questions to people in their extended social networks and then return answers via SMS minutes or hours later. Users didn’t know this; they believed algorithms were doing the routing."
+        },
+        {
+          "id": 9,
+          "question": "What is the difference between a false positive and a false negative when interpreting MVP test results?",
+          "latencyMs": 5018,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.567,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "It accurately states that false positives confirm invalid hypotheses and false negatives reject valid ones.",
+          "generatedAnswer": "A false positive is when an MVP appears to validate a hypothesis that isn’t truly valid—often because unrepresentative enthusiasts inflate engagement.  \nA false negative is when an MVP appears to invalidate a hypothesis that is actually valid—often due to a poorly built or executed test (e.g., slow pages causing abandonment).  \nIn short, false positives overstate viability; false negatives understate it."
+        },
+        {
+          "id": 10,
+          "question": "What did Facebook do differently between the Beacon and News Feed features, and why?",
+          "latencyMs": 3729,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.394,
+          "retrievalCoverage": 0.67,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "News Feed"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "It matches that Facebook kept News Feed and dropped Beacon based on engagement data, prioritizing revealed over stated preferences.",
+          "generatedAnswer": "Facebook dropped Beacon but kept News Feed, even though both drew user protests. Data showed users engaged with News Feed but not with Beacon. Management prioritized revealed behavior (actual usage) over stated preferences (complaints)."
+        },
+        {
+          "id": 11,
+          "question": "What product was PayPal originally designed for, and what did it pivot to?",
+          "latencyMs": 7345,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.542,
+          "retrievalCoverage": 0.5,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "Palm Pilot"
+          ],
+          "judgeVerdict": "incorrect",
+          "judgeReason": "It incorrectly states the pivot was to eBay-centered web payments, omitting the demo website focus noted in the source.",
+          "generatedAnswer": "Originally, a Palm Pilot money-transfer application. It pivoted to a web-based payments service centered on eBay auction listings."
+        },
+        {
+          "id": 12,
+          "question": "What are the three decision options an entrepreneur has after evaluating MVP test results (Step 6)?",
+          "latencyMs": 3044,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.646,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "It lists the same three options: persevere, pivot, or perish.",
+          "generatedAnswer": "Persevere, Pivot, or Perish.  \nPersevere = continue on the validated path; Pivot = revise the model while retaining some elements; Perish = abandon the venture."
+        },
+        {
+          "id": 13,
+          "question": "According to the note, how does Eric Ries define a pivot?",
+          "latencyMs": 6861,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.601,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "It matches the reference definition exactly.",
+          "generatedAnswer": "Eric Ries defines a pivot as changing strategy while retaining one’s original vision."
+        },
+        {
+          "id": 14,
+          "question": "What example does the note give of a bad (unfalsifiable) go-to-market hypothesis versus a good (falsifiable) one?",
+          "latencyMs": 5731,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.563,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "It matches the bad and good hypotheses exactly, including the viral coefficient threshold and timeframe.",
+          "generatedAnswer": "Bad: “Our product will spread through word-of-mouth.” \nGood: “Our viral coefficient over the next twelve months will exceed 0.5.”"
+        },
+        {
+          "id": 15,
+          "question": "What is a cohort in the context of cohort analysis?",
+          "latencyMs": 3936,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.337,
+          "retrievalCoverage": 0.5,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "cohort analysis"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "Matches definition: customers acquired in a specific time period, often via same marketing channel; extra detail doesn’t contradict.",
+          "generatedAnswer": "A cohort is a group of customers acquired during a specific time period, typically through the same marketing channel, analyzed together to track performance metrics over time."
+        },
+        {
+          "id": 16,
+          "question": "What three situations does the note describe where lean startup methods yield fewer advantages?",
+          "latencyMs": 4713,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.618,
+          "retrievalCoverage": 0.5,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "demand uncertainty is low"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "It matches all three situations exactly as in the reference answer.",
+          "generatedAnswer": "- When mistakes must be limited.\n- When uncertainty about customer demand is low.\n- When long product development cycles preclude launching early and often."
+        },
+        {
+          "id": 17,
+          "question": "Why can't the \"launch early and often\" approach be used for an unmanned interplanetary mission?",
+          "latencyMs": 5902,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.491,
+          "retrievalCoverage": 0.5,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "no way to correct"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "It correctly states that hardware can’t be fixed after launch and thus requires thorough upfront contingency planning, matching the reference.",
+          "generatedAnswer": "Because once an unmanned interplanetary mission is launched, hardware design mistakes can’t be corrected, so iteration isn’t possible. The mission is mission-critical with near-zero tolerance for errors, requiring thorough contingency planning instead of “launch early and often.”"
+        },
+        {
+          "id": 18,
+          "question": "What smoke test did Dropbox use to validate demand before having a fully working, debugged product?",
+          "latencyMs": 5481,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.555,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "It states they used an online video demonstrating the product’s features to gauge demand.",
+          "generatedAnswer": "Dropbox created an online video demonstrating the product’s features to gauge interest while the prototype wasn’t fully debugged."
+        },
+        {
+          "id": 19,
+          "question": "What is \"escalation of commitment,\" and what cognitive biases contribute to it?",
+          "latencyMs": 4379,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.456,
+          "retrievalCoverage": 0.5,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "escalation of commitment"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "Matches the definition and lists the same contributing biases.",
+          "generatedAnswer": "Escalation of commitment is the tendency to ignore disconfirming evidence and continue investing in a chosen course of action, even when outcomes look poor. It often occurs when big, ongoing investments are required before results are known. Key contributing cognitive biases are optimism bias, the planning fallacy, confirmation bias, and the sunk cost fallacy."
+        },
+        {
+          "id": 20,
+          "question": "What two ways can an MVP be \"minimal,\" according to the note?",
+          "latencyMs": 2659,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.554,
+          "retrievalCoverage": 0,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "constrain product functionality",
+            "constrained operational capability"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "It correctly states constraining product functionality and/or operational capability as the two ways.",
+          "generatedAnswer": "By constraining product functionality (offering only a subset of envisioned features) and/or by constraining operational capability (using temporary or makeshift technology/operations)."
+        },
+        {
+          "id": 21,
+          "question": "What are the six stages of waterfall (\"stage-gate\") planning listed in the note?",
+          "latencyMs": 19632,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.504,
+          "retrievalCoverage": 0,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "Concept exploration",
+            "Alpha launch"
+          ],
+          "judgeVerdict": "incorrect",
+          "judgeReason": "It omits four stages and claims they aren’t provided, failing to list all six stages from the note.",
+          "generatedAnswer": "I don’t know; the excerpt only shows two of the six stages. They are: (1) Concept exploration culminating in a business plan and (2) Product specification captured in a Product Requirements Document (PRD). The remaining four stages aren’t provided in the shared text."
+        },
+        {
+          "id": 22,
+          "question": "What was SnapTax's approach to constraining its MVP, and which company made it?",
+          "latencyMs": 4229,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.456,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "Matches that SnapTax was initially limited to California 1040EZ filers and made by Intuit.",
+          "generatedAnswer": "SnapTax limited its MVP to California residents filing simple one-page 1040EZ returns, excluding features for other states and complex filings. It was made by Intuit."
+        },
+        {
+          "id": 23,
+          "question": "What two concerns do entrepreneurs often express about launching MVPs early?",
+          "latencyMs": 3474,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.684,
+          "retrievalCoverage": 0.5,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "Exposure to Idea Theft"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "It accurately states idea theft and reputational risk from launching a limited or buggy MVP.",
+          "generatedAnswer": "Exposure to idea theft (competitors copying the concept) and reputational risk from releasing a limited-feature or buggy MVP."
+        },
+        {
+          "id": 24,
+          "question": "What tradeoff is involved in parallel testing of business model hypotheses?",
+          "latencyMs": 5757,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.584,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "Captures the time-to-market benefit of parallel testing versus the risk of wasted effort if one hypothesis fails.",
+          "generatedAnswer": "The tradeoff is between speed and efficiency: parallel tests can deliver a time-to-market edge (useful under preemption risk), but if one hypothesis fails, the effort spent testing the other may be wasted."
+        },
+        {
+          "id": 25,
+          "question": "According to the note's conclusion, what two new concepts does the lean startup approach introduce beyond its intellectual antecedents?",
+          "latencyMs": 3629,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.671,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "It accurately states MVPs for testing hypotheses and pivots to change elements after failed tests.",
+          "generatedAnswer": "Minimum viable products (MVPs) to efficiently test business model hypotheses, and pivots that change business model elements in response to failed tests."
+        }
+      ]
+    },
+    {
+      "summary": {
+        "config": "500_100",
+        "chunkSize": 500,
+        "chunkOverlap": 100,
+        "runIndex": 2,
+        "queryCount": 25,
+        "errorCount": 0,
+        "retrievalCoverage": 0.627,
+        "strictHitRate": 0.44,
+        "answerAccuracy": 0.88,
+        "correct": 22,
+        "total": 25,
+        "medianLatencyMs": 2865,
+        "latencyMs": {
+          "mean": 4354.16,
+          "median": 2865,
+          "min": 1695,
+          "max": 16662
+        },
+        "failedQuestionIds": [
+          11,
+          14,
+          21
+        ],
+        "totalWallClockMs": 153518
+      },
+      "results": [
+        {
+          "id": 1,
+          "question": "What is a minimum viable product (MVP) according to this note?",
+          "latencyMs": 4740,
+          "embedCacheHitPct": 0,
+          "embedCacheHits": "0/227",
+          "ragConfidence": 0.655,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "It states the MVP is the smallest set of features/activities to complete Build-Measure-Learn and test a business model hypothesis.",
+          "generatedAnswer": "A minimum viable product (MVP) is the smallest set of features and/or activities needed to complete a Build-Measure-Learn cycle and test a business model hypothesis. It can constrain product functionality and/or operational capability, even taking the form of “smoke tests” (e.g., landing pages or letters of intent) that gauge demand before any real product exists."
+        },
+        {
+          "id": 2,
+          "question": "What is product-market fit?",
+          "latencyMs": 3347,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.538,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "Captures right product-market fit with early adopter demand and solid profit potential; minor omissions about all stakeholders do not alter core facts.",
+          "generatedAnswer": "Product-market fit is when a venture has the right product for its market—demonstrated demand from early adopters and solid profit potential—indicating key business model hypotheses are validated. It means the product profitably meets the target customers’ needs and the business can commence scaling."
+        },
+        {
+          "id": 3,
+          "question": "What are the three alternative approaches to lean startup mentioned in the note (besides hypothesis-driven entrepreneurship)?",
+          "latencyMs": 16662,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.742,
+          "retrievalCoverage": 0.33,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "Waterfall Planning",
+            "Just Do It"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "Lists the same three approaches with equivalent wording.",
+          "generatedAnswer": "- Build-It-And-They-Will-Come\n- Waterfall planning (traditional business plan–driven development)\n- Just-Do-It (improvisational/opportunistic approach)"
+        },
+        {
+          "id": 4,
+          "question": "What four elements make up a business model according to the note?",
+          "latencyMs": 2097,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.569,
+          "retrievalCoverage": 0.5,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "Go-To-Market Plan",
+            "Technology & Operations Management"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "Lists the same four elements with only minor wording differences.",
+          "generatedAnswer": "Customer value proposition; technology and operations plan; go-to-market strategy; and cash flow formula."
+        },
+        {
+          "id": 5,
+          "question": "Who coined the term \"lean startup\"?",
+          "latencyMs": 1695,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.652,
+          "retrievalCoverage": 0.5,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "coined the term"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "The generated answer matches the reference answer: Eric Ries.",
+          "generatedAnswer": "Eric Ries."
+        },
+        {
+          "id": 6,
+          "question": "What rental rate did Rent the Runway's PDF-trial MVP achieve?",
+          "latencyMs": 1769,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.582,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "The generated answer matches the reference rate of 5%.",
+          "generatedAnswer": "5% rental rate."
+        },
+        {
+          "id": 7,
+          "question": "What feature did IMVU's MVP intentionally leave out to constrain functionality?",
+          "latencyMs": 1776,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.586,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "It accurately states that avatar walking was omitted and users could only teleport between locations.",
+          "generatedAnswer": "The MVP intentionally omitted avatar walking; users couldn’t move around and could only “teleport” between locations."
+        },
+        {
+          "id": 8,
+          "question": "How did Aardvark's \"mechanical Turk\" MVP work?",
+          "latencyMs": 3417,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.485,
+          "retrievalCoverage": 0.67,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "human operators"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "It correctly states that humans (not algorithms) manually routed SMS questions to people in the user’s social network.",
+          "generatedAnswer": "Users texted questions and later received SMS answers from people in their extended social network. Behind the scenes, Aardvark employees—not algorithms—manually identified and routed each question to the right person. This manual process mimicked the expected delays of the future automated service."
+        },
+        {
+          "id": 9,
+          "question": "What is the difference between a false positive and a false negative when interpreting MVP test results?",
+          "latencyMs": 2506,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.596,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "It correctly states that a false positive confirms an invalid hypothesis and a false negative rejects a valid one.",
+          "generatedAnswer": "A false positive is when MVP results suggest your hypothesis is validated—even though it isn’t (often due to unrepresentative “enthusiast” testers).  \nA false negative is when MVP results indicate your hypothesis failed—even though it’s actually valid.  \nFalse positives risk scaling a bad idea; false negatives risk abandoning or pivoting away from a good one."
+        },
+        {
+          "id": 10,
+          "question": "What did Facebook do differently between the Beacon and News Feed features, and why?",
+          "latencyMs": 2865,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.458,
+          "retrievalCoverage": 0.67,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "News Feed"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "It states Facebook dropped Beacon but kept News Feed based on engagement data, prioritizing revealed over stated preferences.",
+          "generatedAnswer": "Facebook faced protests for both Beacon and News Feed but made opposite decisions: it dropped Beacon and kept News Feed. Usage data showed users engaged with News Feed but not with Beacon. Management prioritized revealed preferences (behavioral data) over stated preferences (complaints)."
+        },
+        {
+          "id": 11,
+          "question": "What product was PayPal originally designed for, and what did it pivot to?",
+          "latencyMs": 3888,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.552,
+          "retrievalCoverage": 0.5,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "Palm Pilot"
+          ],
+          "judgeVerdict": "incorrect",
+          "judgeReason": "It incorrectly states the pivot was to eBay-focused web payments rather than to the demo website mentioned in the reference.",
+          "generatedAnswer": "Originally, PayPal was built as a Palm Pilot payment application. It pivoted to a web-based payments service focused on eBay auctions, letting sellers accept PayPal and display its logo on listings."
+        },
+        {
+          "id": 12,
+          "question": "What are the three decision options an entrepreneur has after evaluating MVP test results (Step 6)?",
+          "latencyMs": 1895,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.647,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "The answer matches the reference exactly: persevere, pivot, or perish.",
+          "generatedAnswer": "Persevere, pivot, or perish."
+        },
+        {
+          "id": 13,
+          "question": "According to the note, how does Eric Ries define a pivot?",
+          "latencyMs": 1837,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.612,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "It exactly matches the reference definition.",
+          "generatedAnswer": "Eric Ries defines a pivot as changing strategy while retaining one’s original vision."
+        },
+        {
+          "id": 14,
+          "question": "What example does the note give of a bad (unfalsifiable) go-to-market hypothesis versus a good (falsifiable) one?",
+          "latencyMs": 12907,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.523,
+          "retrievalCoverage": 0,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "viral coefficient",
+            "word-of-mouth"
+          ],
+          "judgeVerdict": "incorrect",
+          "judgeReason": "It does not provide the cited example from the note and claims lack of information.",
+          "generatedAnswer": "I don’t know; the provided excerpt is truncated and doesn’t include the specific example. Without the full text, I can’t cite the note’s bad vs. good go-to-market hypothesis."
+        },
+        {
+          "id": 15,
+          "question": "What is a cohort in the context of cohort analysis?",
+          "latencyMs": 2643,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.364,
+          "retrievalCoverage": 0.5,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "cohort analysis"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "Accurately defines a cohort as customers acquired in a specific time period, often via the same marketing method; extra detail doesn’t contradict.",
+          "generatedAnswer": "A cohort is a group of customers acquired during a specific time period, typically through the same marketing channel or method.  \nIt enables comparing performance metrics (e.g., retention, LTV/CAC) across successive, similar groups over time."
+        },
+        {
+          "id": 16,
+          "question": "What three situations does the note describe where lean startup methods yield fewer advantages?",
+          "latencyMs": 11198,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.608,
+          "retrievalCoverage": 0,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "mistakes must be limited",
+            "demand uncertainty is low"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "It captures low demand uncertainty, long development cycles limiting iteration, and situations where mistakes must be minimized.",
+          "generatedAnswer": "- When the business model and customer needs are already well understood and execution/scaling (not discovery) is the main risk.\n- When iteration is slow or costly (e.g., long development cycles, heavy engineering/biotech, or tight regulation), limiting rapid experiments.\n- When MVPs pose unacceptable downside risks (safety, regulatory, brand/reputation, or IP disclosure), requiring more complete initial launches."
+        },
+        {
+          "id": 17,
+          "question": "Why can't the \"launch early and often\" approach be used for an unmanned interplanetary mission?",
+          "latencyMs": 2905,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.528,
+          "retrievalCoverage": 0.5,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "no way to correct"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "It states that hardware mistakes can’t be corrected after launch, matching the core reason in the reference.",
+          "generatedAnswer": "Because once an unmanned interplanetary mission is launched, hardware design mistakes can’t be corrected, so errors are irreversible. The mission is mission-critical with very low tolerance for failure, making MVP-style iteration unacceptable. Additionally, development cycles are intrinsically long, preventing frequent launches."
+        },
+        {
+          "id": 18,
+          "question": "What smoke test did Dropbox use to validate demand before having a fully working, debugged product?",
+          "latencyMs": 2629,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.568,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "It correctly states they used an online video demo of the product’s features to gauge demand.",
+          "generatedAnswer": "A three-minute online video demo (a video MVP) showing Dropbox’s proposed features, built on a not-fully-debugged prototype. The video directed viewers to register for beta access, using signups to gauge demand."
+        },
+        {
+          "id": 19,
+          "question": "What is \"escalation of commitment,\" and what cognitive biases contribute to it?",
+          "latencyMs": 2348,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.506,
+          "retrievalCoverage": 0.5,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "escalation of commitment"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "It accurately defines escalation of commitment and lists the same contributing biases as the reference.",
+          "generatedAnswer": "Escalation of commitment is the tendency to ignore disconfirming evidence and keep investing in a course of action, especially when large, ongoing investments are required before outcomes are known. It is fueled by optimism bias, the planning fallacy, confirmation bias, and the sunk cost fallacy."
+        },
+        {
+          "id": 20,
+          "question": "What two ways can an MVP be \"minimal,\" according to the note?",
+          "latencyMs": 2286,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.56,
+          "retrievalCoverage": 0,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "constrain product functionality",
+            "constrained operational capability"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "It accurately states constraining product functionality and/or operational capability as the two ways.",
+          "generatedAnswer": "By constraining product functionality (only a subset of features) and/or constraining operational capability (using temporary or makeshift operations/technology)."
+        },
+        {
+          "id": 21,
+          "question": "What are the six stages of waterfall (\"stage-gate\") planning listed in the note?",
+          "latencyMs": 8452,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.534,
+          "retrievalCoverage": 0,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "Concept exploration",
+            "Alpha launch"
+          ],
+          "judgeVerdict": "incorrect",
+          "judgeReason": "It lists a different stage-gate model, omitting product design and alpha/pilot launch and adding business case and commercialization.",
+          "generatedAnswer": "Discovery, Scoping, Build the Business Case, Development, Testing & Validation, and Launch (Commercialization)."
+        },
+        {
+          "id": 22,
+          "question": "What was SnapTax's approach to constraining its MVP, and which company made it?",
+          "latencyMs": 3243,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.442,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "It correctly states Intuit made SnapTax and constrained the MVP to California residents with simple 1040EZ returns, excluding other states and complex cases.",
+          "generatedAnswer": "SnapTax, made by Intuit, constrained its MVP by launching only for California residents with simple one-page 1040EZ returns. It excluded other states and more complex tax situations."
+        },
+        {
+          "id": 23,
+          "question": "What two concerns do entrepreneurs often express about launching MVPs early?",
+          "latencyMs": 3486,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.687,
+          "retrievalCoverage": 0,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "Exposure to Idea Theft",
+            "Reputational Risk"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "Matches both concerns: idea theft and reputational risk from a limited or buggy MVP.",
+          "generatedAnswer": "- Risk of idea theft by competitors.\n- Reputational damage from releasing a limited-feature or buggy MVP."
+        },
+        {
+          "id": 24,
+          "question": "What tradeoff is involved in parallel testing of business model hypotheses?",
+          "latencyMs": 5769,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.617,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "It captures the speed/time-to-market benefit versus the risk of wasted effort if a hypothesis invalidates others.",
+          "generatedAnswer": "Parallel testing trades speed (a time-to-market/preemption edge) against efficiency: if one hypothesis is rejected in a way that makes others irrelevant, the parallel effort is wasted."
+        },
+        {
+          "id": 25,
+          "question": "According to the note's conclusion, what two new concepts does the lean startup approach introduce beyond its intellectual antecedents?",
+          "latencyMs": 2494,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.652,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "It accurately identifies MVPs for testing hypotheses and pivots to change elements after failed tests.",
+          "generatedAnswer": "Minimum viable products (MVPs) to efficiently test business model hypotheses, and pivots that change business model elements in response to failed hypothesis tests."
+        }
+      ]
+    },
+    {
+      "summary": {
+        "config": "500_100",
+        "chunkSize": 500,
+        "chunkOverlap": 100,
+        "runIndex": 3,
+        "queryCount": 25,
+        "errorCount": 0,
+        "retrievalCoverage": 0.627,
+        "strictHitRate": 0.44,
+        "answerAccuracy": 0.84,
+        "correct": 21,
+        "total": 25,
+        "medianLatencyMs": 3195,
+        "latencyMs": {
+          "mean": 4936.52,
+          "median": 3195,
+          "min": 1950,
+          "max": 20748
+        },
+        "failedQuestionIds": [
+          3,
+          14,
+          16,
+          21
+        ],
+        "totalWallClockMs": 173519
+      },
+      "results": [
+        {
+          "id": 1,
+          "question": "What is a minimum viable product (MVP) according to this note?",
+          "latencyMs": 3572,
+          "embedCacheHitPct": 0,
+          "embedCacheHits": "0/227",
+          "ragConfidence": 0.655,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "It correctly defines an MVP as the smallest set of features/activities to run a Build-Measure-Learn cycle to test a business model hypothesis.",
+          "generatedAnswer": "A minimum viable product (MVP) is the smallest set of features and/or operational activities needed to run a Build-Measure-Learn cycle and test a business model hypothesis. It can be minimal by constraining product functionality and/or operational capability, often using temporary or makeshift technology. The simplest form is a smoke test that gauges demand before the product is actually built."
+        },
+        {
+          "id": 2,
+          "question": "What is product-market fit?",
+          "latencyMs": 2674,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.538,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "Includes right product, early-adopter demand, and solid profit potential; extra scaling note doesn’t contradict core facts.",
+          "generatedAnswer": "Product-market fit is when a venture has the right product for its market—one that profitably meets target customers’ needs, shows demonstrated demand from early adopters, and has solid profit potential. It indicates the key business-model hypotheses are validated and the company can begin scaling."
+        },
+        {
+          "id": 3,
+          "question": "What are the three alternative approaches to lean startup mentioned in the note (besides hypothesis-driven entrepreneurship)?",
+          "latencyMs": 13564,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.742,
+          "retrievalCoverage": 0.33,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "Waterfall Planning",
+            "Just Do It"
+          ],
+          "judgeVerdict": "incorrect",
+          "judgeReason": "It replaces “Just Do It!” with a different approach (“Customer-Driven”) and thus misses one of the three specified alternatives.",
+          "generatedAnswer": "Build-It-And-They-Will-Come, Customer-Driven (ask customers what to build), and Waterfall/plan-and-execute (traditional up-front business planning) approaches."
+        },
+        {
+          "id": 4,
+          "question": "What four elements make up a business model according to the note?",
+          "latencyMs": 3046,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.569,
+          "retrievalCoverage": 0.5,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "Go-To-Market Plan",
+            "Technology & Operations Management"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "It lists the same four elements with only minor wording differences.",
+          "generatedAnswer": "Customer value proposition; technology and operations plan; go-to-market strategy; and cash flow formula."
+        },
+        {
+          "id": 5,
+          "question": "Who coined the term \"lean startup\"?",
+          "latencyMs": 2247,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.652,
+          "retrievalCoverage": 0.5,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "coined the term"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "The generated answer matches the reference: Eric Ries coined the term.",
+          "generatedAnswer": "Eric Ries."
+        },
+        {
+          "id": 6,
+          "question": "What rental rate did Rent the Runway's PDF-trial MVP achieve?",
+          "latencyMs": 1950,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.582,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "It matches the reference rate of 5%.",
+          "generatedAnswer": "5% rental rate."
+        },
+        {
+          "id": 7,
+          "question": "What feature did IMVU's MVP intentionally leave out to constrain functionality?",
+          "latencyMs": 2332,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.586,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "It states avatars couldn’t walk and instead used instant teleporting, matching the reference.",
+          "generatedAnswer": "The ability for avatars to walk from place to place (they used instant “teleporting” instead)."
+        },
+        {
+          "id": 8,
+          "question": "How did Aardvark's \"mechanical Turk\" MVP work?",
+          "latencyMs": 3507,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.485,
+          "retrievalCoverage": 0.67,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "human operators"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "It states that humans (Aardvark staff) manually routed SMS questions to people in the asker’s social network, matching the key facts.",
+          "generatedAnswer": "Users texted questions, and Aardvark staff manually identified people in the asker’s extended social network, routed the questions to them, and relayed answers back via SMS minutes or hours later. The human routing was hidden from users, simulating the algorithmic system Aardvark planned to build."
+        },
+        {
+          "id": 9,
+          "question": "What is the difference between a false positive and a false negative when interpreting MVP test results?",
+          "latencyMs": 5324,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.596,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "It accurately defines false positives as confirming an invalid hypothesis and false negatives as disconfirming a valid one.",
+          "generatedAnswer": "A false positive is when MVP results appear to confirm a hypothesis that isn’t truly valid (e.g., high engagement from unrepresentative enthusiasts).  \nA false negative is when results appear to disconfirm a hypothesis that is actually valid.  \nIn short, false positives overstate success, while false negatives understate it, risking misguided scaling versus unnecessary pivots."
+        },
+        {
+          "id": 10,
+          "question": "What did Facebook do differently between the Beacon and News Feed features, and why?",
+          "latencyMs": 3561,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.458,
+          "retrievalCoverage": 0.67,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "News Feed"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "Accurately states Facebook dropped Beacon, kept News Feed, and based the decision on engagement (revealed preferences) over complaints.",
+          "generatedAnswer": "Both features drew protests, but Facebook killed Beacon and kept News Feed. Usage data showed users engaged heavily with News Feed but not with Beacon. Management prioritized revealed behavior (engagement) over stated complaints."
+        },
+        {
+          "id": 11,
+          "question": "What product was PayPal originally designed for, and what did it pivot to?",
+          "latencyMs": 4184,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.552,
+          "retrievalCoverage": 0.5,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "Palm Pilot"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "Captures Palm Pilot origin and pivot to a web-based payments service with focus on eBay listings.",
+          "generatedAnswer": "It was originally a Palm Pilot payments product. PayPal pivoted to a web-based payments service, focusing on eBay auction listings."
+        },
+        {
+          "id": 12,
+          "question": "What are the three decision options an entrepreneur has after evaluating MVP test results (Step 6)?",
+          "latencyMs": 2710,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.647,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "It exactly lists persevere, pivot, or perish, consistent with the reference.",
+          "generatedAnswer": "Persevere, Pivot, or Perish—i.e., continue with the current model, revise it, or abandon the venture."
+        },
+        {
+          "id": 13,
+          "question": "According to the note, how does Eric Ries define a pivot?",
+          "latencyMs": 2402,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.613,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "It exactly matches the definition: changing strategy while keeping the original vision.",
+          "generatedAnswer": "Eric Ries defines a pivot as changing strategy while retaining one’s original vision."
+        },
+        {
+          "id": 14,
+          "question": "What example does the note give of a bad (unfalsifiable) go-to-market hypothesis versus a good (falsifiable) one?",
+          "latencyMs": 14963,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.523,
+          "retrievalCoverage": 0,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "viral coefficient",
+            "word-of-mouth"
+          ],
+          "judgeVerdict": "incorrect",
+          "judgeReason": "It fails to provide the examples and claims not to know.",
+          "generatedAnswer": "I don’t know. The excerpt is truncated (“Our product …”) and doesn’t include the full bad (unfalsifiable) example or the corresponding good (falsifiable) version, so I can’t cite them."
+        },
+        {
+          "id": 15,
+          "question": "What is a cohort in the context of cohort analysis?",
+          "latencyMs": 2245,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.364,
+          "retrievalCoverage": 0.5,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "cohort analysis"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "It matches the definition: customers acquired in a specific time period, often via the same channel; added detail does not contradict.",
+          "generatedAnswer": "A cohort is a group of customers acquired during a specific time period, typically through the same marketing channel, analyzed together to track performance metrics over time."
+        },
+        {
+          "id": 16,
+          "question": "What three situations does the note describe where lean startup methods yield fewer advantages?",
+          "latencyMs": 20748,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.608,
+          "retrievalCoverage": 0,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "mistakes must be limited",
+            "demand uncertainty is low"
+          ],
+          "judgeVerdict": "incorrect",
+          "judgeReason": "Misses the ‘low uncertainty about customer demand’ case and instead adds network effects not in the reference.",
+          "generatedAnswer": "- When iteration is slow or costly due to long, expensive, or regulated development cycles (e.g., biotech/med devices/hardware).\n- When strong network effects or platform dynamics mean value only emerges at scale, making MVPs unattractive or nonviable.\n- When early, low-fidelity tests pose unacceptable risks (brand/reputation, safety-critical contexts, or strict regulatory exposure)."
+        },
+        {
+          "id": 17,
+          "question": "Why can't the \"launch early and often\" approach be used for an unmanned interplanetary mission?",
+          "latencyMs": 3083,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.528,
+          "retrievalCoverage": 0.5,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "no way to correct"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "It states that hardware/design mistakes can’t be corrected after launch, preventing iteration, which captures the core reason.",
+          "generatedAnswer": "Because once an unmanned interplanetary mission is launched, hardware/design mistakes can’t be corrected, so iteration isn’t possible. The mission is mission-critical with virtually zero tolerance for failure. Additionally, development cycles are intrinsically long, preventing rapid MVP-style cycles."
+        },
+        {
+          "id": 18,
+          "question": "What smoke test did Dropbox use to validate demand before having a fully working, debugged product?",
+          "latencyMs": 2776,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.568,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "It states they used a demo video showing the product’s features, matching the reference.",
+          "generatedAnswer": "Dropbox made a short demo video (about three minutes) showing the product’s features using a working but not fully debugged prototype. They asked viewers to register for the beta, using sign-ups as a measure of demand."
+        },
+        {
+          "id": 19,
+          "question": "What is \"escalation of commitment,\" and what cognitive biases contribute to it?",
+          "latencyMs": 3195,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.506,
+          "retrievalCoverage": 0.5,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "escalation of commitment"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "Accurately defines escalation of commitment and lists the same four contributing biases.",
+          "generatedAnswer": "Escalation of commitment is the tendency to ignore disconfirming evidence and keep investing in a chosen course of action, even when outcomes are poor or uncertain. It is fueled by optimism bias, the planning fallacy, confirmation bias, and the sunk cost fallacy."
+        },
+        {
+          "id": 20,
+          "question": "What two ways can an MVP be \"minimal,\" according to the note?",
+          "latencyMs": 2106,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.56,
+          "retrievalCoverage": 0,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "constrain product functionality",
+            "constrained operational capability"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "It repeats both ways: constraining product functionality and/or operational capability, consistent with the reference.",
+          "generatedAnswer": "By constraining product functionality and/or constraining operational capability.  \nIn practice: offer only a subset of features and/or deliver them with temporary or makeshift processes/technology."
+        },
+        {
+          "id": 21,
+          "question": "What are the six stages of waterfall (\"stage-gate\") planning listed in the note?",
+          "latencyMs": 3774,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.534,
+          "retrievalCoverage": 0,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "Concept exploration",
+            "Alpha launch"
+          ],
+          "judgeVerdict": "incorrect",
+          "judgeReason": "Does not list the six stages provided in the reference, only mentions the first and refuses to answer.",
+          "generatedAnswer": "I don’t know—the excerpt only shows stage 1: Concept exploration culminating in a business plan. The remaining stages aren’t included in the provided text, so I can’t list all six without the full note."
+        },
+        {
+          "id": 22,
+          "question": "What was SnapTax's approach to constraining its MVP, and which company made it?",
+          "latencyMs": 7185,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.442,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "Captures that Intuit limited SnapTax to California residents with simple 1040EZ returns, excluding other states and complex returns.",
+          "generatedAnswer": "SnapTax, made by Intuit, constrained its MVP by initially serving only California residents with simple one-page 1040EZ returns, excluding other states and complex returns."
+        },
+        {
+          "id": 23,
+          "question": "What two concerns do entrepreneurs often express about launching MVPs early?",
+          "latencyMs": 3046,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.687,
+          "retrievalCoverage": 0,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "Exposure to Idea Theft",
+            "Reputational Risk"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "It correctly lists idea theft by competitors and reputational risk from releasing a limited or buggy MVP.",
+          "generatedAnswer": "- Exposure to idea theft—competitors copying the concept if it’s launched early.\n- Reputational risk—damage from releasing a limited or buggy MVP."
+        },
+        {
+          "id": 24,
+          "question": "What tradeoff is involved in parallel testing of business model hypotheses?",
+          "latencyMs": 5389,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.617,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "Captures the time-to-market advantage of parallel testing and the risk of wasted effort if one hypothesis invalidates others, matching the reference.",
+          "generatedAnswer": "Parallel testing trades speed for efficiency: it can deliver a time-to-market advantage (useful under competitive pressure), but if one hypothesis is rejected and makes others irrelevant, the parallel effort is wasted. Sequential testing is slower but avoids such waste by respecting serial dependence."
+        },
+        {
+          "id": 25,
+          "question": "According to the note's conclusion, what two new concepts does the lean startup approach introduce beyond its intellectual antecedents?",
+          "latencyMs": 3830,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "227/227",
+          "ragConfidence": 0.652,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "It matches both concepts: MVPs to test hypotheses efficiently and pivots after failed tests.",
+          "generatedAnswer": "Minimum viable products (MVPs) to efficiently test business model hypotheses, and pivots that change business model elements in response to failed hypothesis tests."
+        }
+      ]
+    },
+    {
+      "summary": {
+        "config": "750_100",
+        "chunkSize": 750,
+        "chunkOverlap": 100,
+        "runIndex": 2,
+        "queryCount": 25,
+        "errorCount": 0,
+        "retrievalCoverage": 0.664,
+        "strictHitRate": 0.44,
+        "answerAccuracy": 0.84,
+        "correct": 21,
+        "total": 25,
+        "medianLatencyMs": 2729,
+        "latencyMs": {
+          "mean": 3371.48,
+          "median": 2729,
+          "min": 1743,
+          "max": 10467
+        },
+        "failedQuestionIds": [
+          1,
+          3,
+          4,
+          21
+        ],
+        "totalWallClockMs": 125357
+      },
+      "results": [
+        {
+          "id": 1,
+          "question": "What is a minimum viable product (MVP) according to this note?",
+          "latencyMs": 3398,
+          "embedCacheHitPct": 0,
+          "embedCacheHits": "0/148",
+          "ragConfidence": 0.663,
+          "retrievalCoverage": 0.5,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "Build-Measure-Learn"
+          ],
+          "judgeVerdict": "incorrect",
+          "judgeReason": "Omits the Build-Measure-Learn cycle and testing a business model hypothesis, which are key to the note’s definition.",
+          "generatedAnswer": "A minimum viable product is the smallest set of activities needed to rigorously disprove a hypothesis. It often constrains functionality and/or operational capability—sometimes as a smoke test—to gauge demand before full build-out. It’s tested with just enough customers to obtain reliable feedback."
+        },
+        {
+          "id": 2,
+          "question": "What is product-market fit?",
+          "latencyMs": 3600,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.48,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "Includes demand from early adopters, solid profit potential, and delivering value to employees, customers, partners, and investors.",
+          "generatedAnswer": "Product-market fit is when a venture has the right product for its market—demonstrated by demand from early adopters and solid profit potential—indicating key business model hypotheses have been validated. It implies the venture delivers adequate value to employees, customers (at the offered price), partners, and investors, and is ready to scale."
+        },
+        {
+          "id": 3,
+          "question": "What are the three alternative approaches to lean startup mentioned in the note (besides hypothesis-driven entrepreneurship)?",
+          "latencyMs": 7492,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.737,
+          "retrievalCoverage": 0,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "Build-It-And-They-Will-Come",
+            "Waterfall Planning",
+            "Just Do It"
+          ],
+          "judgeVerdict": "incorrect",
+          "judgeReason": "It only names one approach and fails to list Waterfall Planning and Just Do It.",
+          "generatedAnswer": "From the excerpt, one is “Build It and They Will Come.” The other two alternative approaches aren’t shown in the provided text, so I don’t know their names from this context."
+        },
+        {
+          "id": 4,
+          "question": "What four elements make up a business model according to the note?",
+          "latencyMs": 5969,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.574,
+          "retrievalCoverage": 0.25,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "Go-To-Market Plan",
+            "Technology & Operations Management",
+            "Cash Flow Formula"
+          ],
+          "judgeVerdict": "incorrect",
+          "judgeReason": "Uses Profit Formula instead of the note’s Cash Flow Formula.",
+          "generatedAnswer": "Customer Value Proposition; Go-to-Market; Technology and Operations; and Profit Formula (how the venture makes money)."
+        },
+        {
+          "id": 5,
+          "question": "Who coined the term \"lean startup\"?",
+          "latencyMs": 2428,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.657,
+          "retrievalCoverage": 0.5,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "coined the term"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "The generated answer matches the reference: Eric Ries coined the term.",
+          "generatedAnswer": "Eric Ries."
+        },
+        {
+          "id": 6,
+          "question": "What rental rate did Rent the Runway's PDF-trial MVP achieve?",
+          "latencyMs": 1743,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.534,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "It matches the reference answer of a 5% rental rate.",
+          "generatedAnswer": "5% rental rate."
+        },
+        {
+          "id": 7,
+          "question": "What feature did IMVU's MVP intentionally leave out to constrain functionality?",
+          "latencyMs": 1773,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.561,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "It correctly states that ambulation (walking) was omitted in favor of teleportation.",
+          "generatedAnswer": "The ability for avatars to walk (ambulation) from place to place—using teleportation instead."
+        },
+        {
+          "id": 8,
+          "question": "How did Aardvark's \"mechanical Turk\" MVP work?",
+          "latencyMs": 2294,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.46,
+          "retrievalCoverage": 0.67,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "human operators"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "It states humans (not algorithms) manually routed SMS questions to people in users’ social networks, matching the key facts.",
+          "generatedAnswer": "Aardvark tested demand with a “mechanical Turk” MVP where employees, not algorithms, manually routed users’ SMS-submitted questions to people in their extended social networks. Users then received SMS answers minutes or hours later, without knowing humans handled the routing."
+        },
+        {
+          "id": 9,
+          "question": "What is the difference between a false positive and a false negative when interpreting MVP test results?",
+          "latencyMs": 2986,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.567,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "Defines false positive/negative consistently with confirming an invalid hypothesis and disconfirming a valid one.",
+          "generatedAnswer": "A false positive is when an MVP test appears to confirm a hypothesis that isn’t actually valid (e.g., enthusiasm from unrepresentative early enthusiasts).  \nA false negative is when a test appears to disconfirm a hypothesis that is actually valid, often due to a poorly built or executed MVP (e.g., slow pages or the wrong offering)."
+        },
+        {
+          "id": 10,
+          "question": "What did Facebook do differently between the Beacon and News Feed features, and why?",
+          "latencyMs": 2592,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.394,
+          "retrievalCoverage": 0.67,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "News Feed"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "It matches that Facebook kept News Feed but dropped Beacon due to engagement data, acting on revealed over stated preferences.",
+          "generatedAnswer": "Facebook discontinued Beacon but kept News Feed. Despite protests about both, data showed users engaged with News Feed but not with Beacon, so Facebook acted on revealed (behavioral) rather than stated preferences."
+        },
+        {
+          "id": 11,
+          "question": "What product was PayPal originally designed for, and what did it pivot to?",
+          "latencyMs": 3235,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.542,
+          "retrievalCoverage": 0.5,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "Palm Pilot"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "Mentions the Palm Pilot origin and the pivot to a web-based platform, along with the later focus on eBay listings.",
+          "generatedAnswer": "It was originally a Palm Pilot app for exchanging money. PayPal pivoted to a web-based payments platform, focusing on eBay auction listings."
+        },
+        {
+          "id": 12,
+          "question": "What are the three decision options an entrepreneur has after evaluating MVP test results (Step 6)?",
+          "latencyMs": 1775,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.646,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "It lists the same three options—persevere, pivot, or perish—consistent with the reference.",
+          "generatedAnswer": "Persevere, Pivot, or Perish. \n- Persevere: continue on the current path if hypotheses are validated. \n- Pivot: revise parts of the business model; Perish: abandon the venture."
+        },
+        {
+          "id": 13,
+          "question": "According to the note, how does Eric Ries define a pivot?",
+          "latencyMs": 2074,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.6,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "It exactly matches the definition given in the reference answer.",
+          "generatedAnswer": "Eric Ries defines a pivot as changing strategy while retaining one’s original vision."
+        },
+        {
+          "id": 14,
+          "question": "What example does the note give of a bad (unfalsifiable) go-to-market hypothesis versus a good (falsifiable) one?",
+          "latencyMs": 2729,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.563,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "It exactly matches the bad and good hypothesis examples from the reference.",
+          "generatedAnswer": "Bad (unfalsifiable): “Our product will spread through word-of-mouth.”  \nGood (falsifiable): “Our viral coefficient over the next twelve months will exceed 0.5.”"
+        },
+        {
+          "id": 15,
+          "question": "What is a cohort in the context of cohort analysis?",
+          "latencyMs": 2666,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.337,
+          "retrievalCoverage": 0.5,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "cohort analysis"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "It matches the definition: customers acquired in a specific time period, often via the same marketing method.",
+          "generatedAnswer": "A cohort is a set of customers acquired during a specific time period, often through the same marketing method (e.g., June 2013 via Google AdWords)."
+        },
+        {
+          "id": 16,
+          "question": "What three situations does the note describe where lean startup methods yield fewer advantages?",
+          "latencyMs": 3212,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.618,
+          "retrievalCoverage": 0.5,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "demand uncertainty is low"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "It lists the same three situations as the reference answer accurately.",
+          "generatedAnswer": "- When mistakes must be limited.\n- When uncertainty about customer demand is low.\n- When long product development cycles preclude launching early and often."
+        },
+        {
+          "id": 17,
+          "question": "Why can't the \"launch early and often\" approach be used for an unmanned interplanetary mission?",
+          "latencyMs": 2982,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.491,
+          "retrievalCoverage": 0.5,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "no way to correct"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "It matches that hardware can’t be fixed after launch, necessitating upfront contingent planning.",
+          "generatedAnswer": "Because once an unmanned interplanetary mission is launched, there’s no way to correct hardware design mistakes, so iterative post-launch learning isn’t possible. It’s a mission-critical context with very low tolerance for errors, requiring thorough contingent planning instead of “launch early and often.”"
+        },
+        {
+          "id": 18,
+          "question": "What smoke test did Dropbox use to validate demand before having a fully working, debugged product?",
+          "latencyMs": 2790,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.555,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "It correctly states they used an online video demonstrating the product’s features to gauge interest.",
+          "generatedAnswer": "Dropbox created an online video demonstrating the product’s features to gauge interest before the product was fully debugged."
+        },
+        {
+          "id": 19,
+          "question": "What is \"escalation of commitment,\" and what cognitive biases contribute to it?",
+          "latencyMs": 3623,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.456,
+          "retrievalCoverage": 0.5,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "escalation of commitment"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "Matches the definition and lists the same contributing biases.",
+          "generatedAnswer": "Escalation of commitment is the tendency to ignore disconfirming evidence and keep (or increase) investment in a chosen course of action, even when outcomes look poor. It is fueled by optimism bias, the planning fallacy, confirmation bias, and the sunk cost fallacy."
+        },
+        {
+          "id": 20,
+          "question": "What two ways can an MVP be \"minimal,\" according to the note?",
+          "latencyMs": 2625,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.554,
+          "retrievalCoverage": 0,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "constrain product functionality",
+            "constrained operational capability"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "It identifies both constraining product functionality and constraining operational capability.",
+          "generatedAnswer": "By constraining product functionality (offering only a subset of envisioned features) and by constraining operational capability (using temporary/makeshift operations to deliver the functionality)."
+        },
+        {
+          "id": 21,
+          "question": "What are the six stages of waterfall (\"stage-gate\") planning listed in the note?",
+          "latencyMs": 10467,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.504,
+          "retrievalCoverage": 0,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "Concept exploration",
+            "Alpha launch"
+          ],
+          "judgeVerdict": "incorrect",
+          "judgeReason": "It fails to list the six stages and claims the remaining stages aren’t provided.",
+          "generatedAnswer": "I don’t know based on the provided excerpt. It only lists the first two stages—Concept exploration and Product specification—and doesn’t include the remaining stages."
+        },
+        {
+          "id": 22,
+          "question": "What was SnapTax's approach to constraining its MVP, and which company made it?",
+          "latencyMs": 2190,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.456,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "It correctly states Intuit made SnapTax and constrained the MVP to California residents with simple 1040EZ returns, excluding other states and complex filings.",
+          "generatedAnswer": "SnapTax, made by Intuit, constrained its MVP by only supporting California residents with simple one-page 1040EZ returns. It excluded other states and more complex filings to limit scope and validate demand quickly."
+        },
+        {
+          "id": 23,
+          "question": "What two concerns do entrepreneurs often express about launching MVPs early?",
+          "latencyMs": 2219,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.684,
+          "retrievalCoverage": 0.5,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "Exposure to Idea Theft"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "It matches both concerns: idea theft and reputational risk from a limited/buggy MVP.",
+          "generatedAnswer": "- Exposure to idea theft (competitors copying the concept).\n- Reputational risk from releasing a limited or buggy MVP."
+        },
+        {
+          "id": 24,
+          "question": "What tradeoff is involved in parallel testing of business model hypotheses?",
+          "latencyMs": 5636,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.584,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "Captures the time-to-market advantage and the risk of wasted effort if a hypothesis is rejected.",
+          "generatedAnswer": "Parallel testing trades speed for efficiency: it can deliver a time-to-market edge, but if one hypothesis is rejected, effort spent testing the others may be wasted. In short, it balances faster learning/competitive preemption against the risk of resource waste."
+        },
+        {
+          "id": 25,
+          "question": "According to the note's conclusion, what two new concepts does the lean startup approach introduce beyond its intellectual antecedents?",
+          "latencyMs": 1789,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.671,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "It accurately identifies MVPs for testing hypotheses and pivots for changing business model elements after failed tests.",
+          "generatedAnswer": "Minimum viable products (MVPs) that efficiently test business model hypotheses, and pivots that change business model elements in response to failed hypothesis tests."
+        }
+      ]
+    },
+    {
+      "summary": {
+        "config": "750_100",
+        "chunkSize": 750,
+        "chunkOverlap": 100,
+        "runIndex": 3,
+        "queryCount": 25,
+        "errorCount": 0,
+        "retrievalCoverage": 0.664,
+        "strictHitRate": 0.44,
+        "answerAccuracy": 0.84,
+        "correct": 21,
+        "total": 25,
+        "medianLatencyMs": 2848,
+        "latencyMs": {
+          "mean": 3638.28,
+          "median": 2848,
+          "min": 1848,
+          "max": 11960
+        },
+        "failedQuestionIds": [
+          1,
+          3,
+          4,
+          21
+        ],
+        "totalWallClockMs": 133141
+      },
+      "results": [
+        {
+          "id": 1,
+          "question": "What is a minimum viable product (MVP) according to this note?",
+          "latencyMs": 5661,
+          "embedCacheHitPct": 0,
+          "embedCacheHits": "0/148",
+          "ragConfidence": 0.663,
+          "retrievalCoverage": 0.5,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "Build-Measure-Learn"
+          ],
+          "judgeVerdict": "incorrect",
+          "judgeReason": "Omits the Build-Measure-Learn cycle and business model focus, and frames it as disproving rather than testing a hypothesis.",
+          "generatedAnswer": "A Minimum Viable Product is the smallest set of activities needed to rigorously disprove a hypothesis. It’s “minimal” by constraining product functionality and/or operational capability, often even as a smoke test that gauges demand before the product exists."
+        },
+        {
+          "id": 2,
+          "question": "What is product-market fit?",
+          "latencyMs": 2955,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.48,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "Captures right product for the market, early adopter demand, profit potential, and value to employees, customers, partners, and investors; added detail does not contradict.",
+          "generatedAnswer": "Product-market fit is when a venture has the right product for its market—demonstrated demand from early adopters and solid profit potential—delivering adequate value to customers, employees, partners, and investors. It indicates key business model hypotheses have been validated and the startup can begin scaling."
+        },
+        {
+          "id": 3,
+          "question": "What are the three alternative approaches to lean startup mentioned in the note (besides hypothesis-driven entrepreneurship)?",
+          "latencyMs": 11960,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.737,
+          "retrievalCoverage": 0,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "Build-It-And-They-Will-Come",
+            "Waterfall Planning",
+            "Just Do It"
+          ],
+          "judgeVerdict": "incorrect",
+          "judgeReason": "It only names one approach and omits Waterfall Planning and Just Do It!",
+          "generatedAnswer": "From the provided excerpts, only “Build It And They Will Come” is named. The other two alternative approaches are not shown in the context, so I don’t know their titles."
+        },
+        {
+          "id": 4,
+          "question": "What four elements make up a business model according to the note?",
+          "latencyMs": 7080,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.574,
+          "retrievalCoverage": 0.25,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "Go-To-Market Plan",
+            "Technology & Operations Management",
+            "Cash Flow Formula"
+          ],
+          "judgeVerdict": "incorrect",
+          "judgeReason": "Uses profit formula instead of the note’s cash flow formula.",
+          "generatedAnswer": "Customer value proposition; go-to-market plan; technology and operations (activity configuration); and profit formula (revenue model and cost structure)."
+        },
+        {
+          "id": 5,
+          "question": "Who coined the term \"lean startup\"?",
+          "latencyMs": 2290,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.657,
+          "retrievalCoverage": 0.5,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "coined the term"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "Generated answer matches the reference: Eric Ries.",
+          "generatedAnswer": "Eric Ries."
+        },
+        {
+          "id": 6,
+          "question": "What rental rate did Rent the Runway's PDF-trial MVP achieve?",
+          "latencyMs": 2514,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.534,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "The generated answer matches the 5% rental rate in the reference.",
+          "generatedAnswer": "5% rental rate."
+        },
+        {
+          "id": 7,
+          "question": "What feature did IMVU's MVP intentionally leave out to constrain functionality?",
+          "latencyMs": 1848,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.561,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "It correctly states that avatar walking/ambulation was omitted and users teleported instead.",
+          "generatedAnswer": "Avatar walking/ambulation—users couldn’t walk between places and instead teleported instantly."
+        },
+        {
+          "id": 8,
+          "question": "How did Aardvark's \"mechanical Turk\" MVP work?",
+          "latencyMs": 3421,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.46,
+          "retrievalCoverage": 0.67,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "human operators"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "It correctly states that human operators, not algorithms, routed SMS questions to people in the asker’s social network.",
+          "generatedAnswer": "Aardvark’s MVP used human operators instead of algorithms to manually route each question to the most suitable person in the asker’s extended social network. Users submitted questions via SMS and received SMS answers minutes or hours later, unaware that employees—not software—handled the routing."
+        },
+        {
+          "id": 9,
+          "question": "What is the difference between a false positive and a false negative when interpreting MVP test results?",
+          "latencyMs": 3490,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.567,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "It correctly states that false positives validate an invalid hypothesis and false negatives invalidate a valid hypothesis.",
+          "generatedAnswer": "- A false positive means you conclude the hypothesis is validated when it isn’t—often due to unrepresentative “enthusiast” testers inflating engagement.  \n- A false negative means you conclude the hypothesis is invalid when it’s actually valid—often caused by a poorly built or executed MVP (e.g., slow pages) that masks real demand.  \n- In short, false positives overstate demand/fit, while false negatives understate it."
+        },
+        {
+          "id": 10,
+          "question": "What did Facebook do differently between the Beacon and News Feed features, and why?",
+          "latencyMs": 2848,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.394,
+          "retrievalCoverage": 0.67,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "News Feed"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "It correctly states Facebook dropped Beacon, kept News Feed, due to engagement data and acted on revealed over stated preferences.",
+          "generatedAnswer": "Facebook dropped Beacon but kept News Feed. Despite protests about both, data showed users engaged with News Feed but not Beacon. They acted on revealed (behavioral) preferences rather than stated complaints."
+        },
+        {
+          "id": 11,
+          "question": "What product was PayPal originally designed for, and what did it pivot to?",
+          "latencyMs": 3519,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.542,
+          "retrievalCoverage": 0.5,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "Palm Pilot"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "It states the Palm Pilot origin and the pivot to the web (demo site) and mentions eBay listings support.",
+          "generatedAnswer": "Originally a Palm Pilot app for person-to-person payments, PayPal pivoted to a web-based payments platform, becoming the go-to service for eBay auction listings."
+        },
+        {
+          "id": 12,
+          "question": "What are the three decision options an entrepreneur has after evaluating MVP test results (Step 6)?",
+          "latencyMs": 2307,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.646,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "It exactly matches the three options: persevere, pivot, or perish.",
+          "generatedAnswer": "Persevere, pivot, or perish."
+        },
+        {
+          "id": 13,
+          "question": "According to the note, how does Eric Ries define a pivot?",
+          "latencyMs": 2408,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.601,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "It matches the definition exactly: changing strategy while keeping the original vision.",
+          "generatedAnswer": "Eric Ries defines a pivot as changing strategy while retaining one’s original vision."
+        },
+        {
+          "id": 14,
+          "question": "What example does the note give of a bad (unfalsifiable) go-to-market hypothesis versus a good (falsifiable) one?",
+          "latencyMs": 2321,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.563,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "It matches the bad and good examples exactly, including the viral coefficient threshold.",
+          "generatedAnswer": "Bad (unfalsifiable): “Our product will spread through word-of-mouth.”  \nGood (falsifiable): “Our viral coefficient over the next twelve months will exceed 0.5.”"
+        },
+        {
+          "id": 15,
+          "question": "What is a cohort in the context of cohort analysis?",
+          "latencyMs": 2514,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.337,
+          "retrievalCoverage": 0.5,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "cohort analysis"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "It matches the key points: customers acquired in a specific time period and often via the same marketing method/channel.",
+          "generatedAnswer": "A cohort is a set of customers acquired during a specific time period, often via the same marketing channel. It enables comparison of performance metrics (e.g., retention) across successive, comparable groups."
+        },
+        {
+          "id": 16,
+          "question": "What three situations does the note describe where lean startup methods yield fewer advantages?",
+          "latencyMs": 2592,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.618,
+          "retrievalCoverage": 0.5,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "demand uncertainty is low"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "It exactly matches all three situations described in the reference answer.",
+          "generatedAnswer": "- When mistakes must be limited\n- When uncertainty about customer demand is low\n- When long product development cycles preclude launching early and often"
+        },
+        {
+          "id": 17,
+          "question": "Why can't the \"launch early and often\" approach be used for an unmanned interplanetary mission?",
+          "latencyMs": 2628,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.491,
+          "retrievalCoverage": 0.5,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "no way to correct"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "It states that hardware can’t be fixed after launch and thus requires extensive upfront contingent planning.",
+          "generatedAnswer": "Because once an unmanned interplanetary mission is launched, hardware mistakes can’t be corrected or updated. The mission is mission-critical with near-zero tolerance for failure, so it requires extensive up-front, contingent planning rather than iterative MVP-style releases."
+        },
+        {
+          "id": 18,
+          "question": "What smoke test did Dropbox use to validate demand before having a fully working, debugged product?",
+          "latencyMs": 2166,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.555,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "Matches the reference: an online video demo of the product’s features.",
+          "generatedAnswer": "An online video demo of Dropbox’s features that drove viewers to a signup/interest list, serving as a smoke test before the product was fully debugged."
+        },
+        {
+          "id": 19,
+          "question": "What is \"escalation of commitment,\" and what cognitive biases contribute to it?",
+          "latencyMs": 5643,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.456,
+          "retrievalCoverage": 0.5,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "escalation of commitment"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "Matches the definition and lists the same contributing biases.",
+          "generatedAnswer": "Escalation of commitment is the tendency to ignore disconfirming evidence and keep investing in a course of action despite poor results. It is driven by optimism bias, the planning fallacy, confirmation bias, and the sunk cost fallacy."
+        },
+        {
+          "id": 20,
+          "question": "What two ways can an MVP be \"minimal,\" according to the note?",
+          "latencyMs": 2904,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.554,
+          "retrievalCoverage": 0,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "constrain product functionality",
+            "constrained operational capability"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "It correctly states constraining product functionality and operational capability as the two ways.",
+          "generatedAnswer": "By constraining product functionality (only a subset of features) and by constraining operational capability (delivering with temporary or makeshift operations)."
+        },
+        {
+          "id": 21,
+          "question": "What are the six stages of waterfall (\"stage-gate\") planning listed in the note?",
+          "latencyMs": 6697,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.504,
+          "retrievalCoverage": 0,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "Concept exploration",
+            "Alpha launch"
+          ],
+          "judgeVerdict": "incorrect",
+          "judgeReason": "It fails to list the six stages and claims insufficient context despite the reference providing them.",
+          "generatedAnswer": "I don’t know—the excerpt only shows the first two stages (Concept exploration and Product specification) and not the full list. The note’s six stages aren’t fully included in the provided context. Please share the remaining portion of the note to identify all six stages."
+        },
+        {
+          "id": 22,
+          "question": "What was SnapTax's approach to constraining its MVP, and which company made it?",
+          "latencyMs": 2233,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.456,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "Matches that Intuit limited the MVP to California residents with simple 1040EZ returns, excluding other states and complex filings.",
+          "generatedAnswer": "It limited the MVP to only California residents with simple one-page 1040EZ returns, excluding other states and complex filings. The company was Intuit."
+        },
+        {
+          "id": 23,
+          "question": "What two concerns do entrepreneurs often express about launching MVPs early?",
+          "latencyMs": 2477,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.684,
+          "retrievalCoverage": 0.5,
+          "retrievalStrictHit": 0,
+          "missingKeywords": [
+            "Exposure to Idea Theft"
+          ],
+          "judgeVerdict": "correct",
+          "judgeReason": "Matches both concerns: idea theft and reputational risk from a limited/buggy MVP.",
+          "generatedAnswer": "Exposure to idea theft by competitors and reputational risk from releasing a limited or buggy MVP."
+        },
+        {
+          "id": 24,
+          "question": "What tradeoff is involved in parallel testing of business model hypotheses?",
+          "latencyMs": 3485,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.584,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "Captures the time-to-market gain if both validate and the risk of wasted effort if a hypothesis is invalidated.",
+          "generatedAnswer": "Parallel testing trades a potential time-to-market advantage against the risk of wasting effort and resources if one or more hypotheses are invalidated. If both are validated you gain speed; if not, some or all parallel test work may be wasted."
+        },
+        {
+          "id": 25,
+          "question": "According to the note's conclusion, what two new concepts does the lean startup approach introduce beyond its intellectual antecedents?",
+          "latencyMs": 2996,
+          "embedCacheHitPct": 100,
+          "embedCacheHits": "148/148",
+          "ragConfidence": 0.671,
+          "retrievalCoverage": 1,
+          "retrievalStrictHit": 1,
+          "missingKeywords": [],
+          "judgeVerdict": "correct",
+          "judgeReason": "It accurately states minimum viable products and pivots with the correct purposes.",
+          "generatedAnswer": "Minimum viable products (to efficiently test business model hypotheses) and pivots (changes to business model elements in response to failed tests)."
         }
       ]
     }

@@ -1,17 +1,29 @@
 // Run the real server/chat.js RAG pipeline across chunking configs.
 //
 // Usage: cd server && node eval/run-chunking-sweep.js
+//   Full sweep: every config × RUNS_PER_CONFIG, overwriting the results file.
+//
+// Top up selected configs, keeping the runs already in the results file:
+//   node eval/run-chunking-sweep.js --append --configs 500_100,750_100 --runs 2
+// Fold a single run-eval.js result file in as one run of a config:
+//   --import 750_100=eval/results-750-100.json
+// EVAL_BUDGET_USD caps estimated GPT-5 spend for the invocation (see usage-tracker.js).
 
 import dotenv from "dotenv";
 import { fileURLToPath } from "url";
-import { dirname, join } from "path";
+import { dirname, join, resolve } from "path";
 import { performance } from "perf_hooks";
-import { writeFileSync } from "fs";
+import { existsSync, readFileSync, writeFileSync } from "fs";
 import { createClient } from "redis";
 import { ChatOpenAI } from "@langchain/openai";
 import chat, { EMBEDDING_MODEL } from "../chat.js";
 import { closeEmbeddingCache } from "../cached-embeddings.js";
 import { qaDataset } from "./qa-dataset.js";
+import {
+  installUsageTracker,
+  usageSummary,
+  BudgetExceededError,
+} from "./usage-tracker.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: join(__dirname, "../.env") });
@@ -211,6 +223,19 @@ function summarizeConfigs(runSummaries) {
   });
 }
 
+function parseArgs(argv) {
+  const args = { append: false, configs: null, runs: null, imports: [] };
+  for (let i = 0; i < argv.length; i += 1) {
+    const flag = argv[i];
+    if (flag === "--append") args.append = true;
+    else if (flag === "--configs") args.configs = argv[++i].split(",");
+    else if (flag === "--runs") args.runs = Number(argv[++i]);
+    else if (flag === "--import") args.imports.push(argv[++i].split("="));
+    else throw new Error(`Unknown argument: ${flag}`);
+  }
+  return args;
+}
+
 function isCreditExhaustedError(err) {
   return err?.message?.includes("You have no credits remaining");
 }
@@ -220,7 +245,7 @@ async function runOne(config, runIndex, judgeModel) {
   process.env.RAG_CHUNK_OVERLAP = String(config.chunkOverlap);
 
   console.log(
-    `\n=== ${config.name} run ${runIndex}/${RUNS_PER_CONFIG} chunkSize=${config.chunkSize} chunkOverlap=${config.chunkOverlap} ===`,
+    `\n=== ${config.name} run ${runIndex} chunkSize=${config.chunkSize} chunkOverlap=${config.chunkOverlap} ===`,
   );
   const flushed = await flushEmbeddingCache();
   console.log(`Flushed ${flushed} cached embedding key(s).`);
@@ -265,7 +290,7 @@ async function runOne(config, runIndex, judgeModel) {
         } | retrieval ${(coverage.coverage * 100).toFixed(0)}% | judge: ${judgeVerdict.verdict}`,
       );
     } catch (err) {
-      if (isCreditExhaustedError(err)) {
+      if (isCreditExhaustedError(err) || err instanceof BudgetExceededError) {
         throw err;
       }
 
@@ -292,55 +317,68 @@ async function main() {
     return;
   }
 
+  const args = parseArgs(process.argv.slice(2));
+  const selectedConfigs = args.configs
+    ? CONFIGS.filter((c) => args.configs.includes(c.name))
+    : CONFIGS;
+  const runsPerConfig = args.runs ?? RUNS_PER_CONFIG;
+  installUsageTracker(Number(process.env.EVAL_BUDGET_USD ?? Infinity));
+
   const judgeModel = new ChatOpenAI({ model: "gpt-5", apiKey: process.env.OPENAI_API_KEY });
-  const rawRuns = [];
-  const runSummaries = [];
+  let rawRuns = [];
+  if (args.append && existsSync(OUT_PATH)) {
+    rawRuns = JSON.parse(readFileSync(OUT_PATH, "utf8")).rawRuns;
+  }
+
+  for (const [configName, file] of args.imports) {
+    const config = CONFIGS.find((c) => c.name === configName);
+    const imported = JSON.parse(readFileSync(resolve(file), "utf8"));
+    const runIndex = rawRuns.filter((r) => r.summary.config === configName).length + 1;
+    const summary = summarizeRun(config, runIndex, imported.results, imported.summary.totalWallClockMs);
+    summary.importedFrom = file;
+    rawRuns.push({ summary, results: imported.results });
+    console.log(`Imported ${file} as ${configName} run ${runIndex}`);
+  }
+
+  const buildOutput = () => {
+    const runSummaries = rawRuns.map((r) => r.summary);
+    return {
+      generatedAt: new Date().toISOString(),
+      pipeline: "server/chat.js",
+      embeddingModel: EMBEDDING_MODEL,
+      judgeModel: "gpt-5",
+      queryCount: qaDataset.length,
+      configs: CONFIGS,
+      runSummaries,
+      configSummaries: summarizeConfigs(runSummaries),
+      rawRuns,
+    };
+  };
 
   try {
-    for (const config of CONFIGS) {
-      for (let runIndex = 1; runIndex <= RUNS_PER_CONFIG; runIndex += 1) {
-        const run = await runOne(config, runIndex, judgeModel);
+    for (const config of selectedConfigs) {
+      const existing = rawRuns.filter((r) => r.summary.config === config.name).length;
+      for (let i = 1; i <= runsPerConfig; i += 1) {
+        const run = await runOne(config, existing + i, judgeModel);
         rawRuns.push(run);
-        runSummaries.push(run.summary);
-        writeFileSync(
-          OUT_PATH,
-          JSON.stringify(
-            {
-              generatedAt: new Date().toISOString(),
-              pipeline: "server/chat.js",
-              embeddingModel: EMBEDDING_MODEL,
-              judgeModel: "gpt-5",
-              queryCount: qaDataset.length,
-              configs: CONFIGS,
-              runSummaries,
-              configSummaries: summarizeConfigs(runSummaries),
-              rawRuns,
-            },
-            null,
-            2,
-          ),
-        );
+        writeFileSync(OUT_PATH, JSON.stringify(buildOutput(), null, 2));
+        console.log(`Estimated GPT-5 spend so far: $${usageSummary().estimatedCostUsd}`);
       }
     }
+  } catch (err) {
+    // A run cut short by the budget is discarded (never written); completed
+    // runs are already saved above.
+    if (!(err instanceof BudgetExceededError)) throw err;
+    console.error(`Stopping early: ${err.message}`);
   } finally {
     delete process.env.RAG_CHUNK_SIZE;
     delete process.env.RAG_CHUNK_OVERLAP;
     await closeEmbeddingCache();
   }
 
-  const output = {
-    generatedAt: new Date().toISOString(),
-    pipeline: "server/chat.js",
-    embeddingModel: EMBEDDING_MODEL,
-    judgeModel: "gpt-5",
-    queryCount: qaDataset.length,
-    configs: CONFIGS,
-    runSummaries,
-    configSummaries: summarizeConfigs(runSummaries),
-    rawRuns,
-  };
-
+  const output = buildOutput();
   writeFileSync(OUT_PATH, JSON.stringify(output, null, 2));
+  console.log(`\nEstimated GPT-5 usage: ${JSON.stringify(usageSummary())}`);
   console.log("\n=== CHUNKING SWEEP SUMMARY ===");
   console.log(JSON.stringify(output.configSummaries, null, 2));
   console.log(`\nRaw results and summary written to ${OUT_PATH}`);
