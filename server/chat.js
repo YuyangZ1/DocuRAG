@@ -5,9 +5,8 @@ import { PromptTemplate } from "@langchain/core/prompts";
 import { PDFLoader } from "@langchain/community/document_loaders/fs/pdf";
 import { CachedEmbeddings } from "./cached-embeddings.js";
 
-// Must match the model CachedEmbeddings was populated with, since the Redis
-// cache key is content-hash-only (no model in the key) — swapping models
-// silently without bumping this would serve stale vectors from a different model.
+// The Redis cache key includes the model name (embed:<model>:<sha256>), so
+// changing this safely starts a fresh set of cached vectors.
 export const EMBEDDING_MODEL = "text-embedding-3-small";
 export const DEFAULT_CHUNK_SIZE = 500;
 export const DEFAULT_CHUNK_OVERLAP = 0;
@@ -27,8 +26,10 @@ export const createTextSplitter = () => {
   });
 };
 
-const chat = async (filePath = "./uploads/hbs-lean-startup.pdf", query) => {
-  // Get API key from environment
+// Load, chunk and embed a PDF into an in-memory vector store. The server calls
+// this once per upload and reuses the store for every question in that session,
+// so the PDF isn't re-parsed and re-indexed on each query.
+export const buildVectorStore = async (filePath) => {
   const apiKey = process.env.OPENAI_API_KEY;
 
   // step 1:
@@ -50,18 +51,14 @@ const chat = async (filePath = "./uploads/hbs-lean-startup.pdf", query) => {
     ...(apiKey && { apiKey }),
   });
 
-  const vectorStore = await MemoryVectorStore.fromDocuments(
-    splitDocs,
-    embeddings,
-  );
+  return MemoryVectorStore.fromDocuments(splitDocs, embeddings);
+};
 
-  // step 4: retrieval
+// Retrieve from an already-built vector store and answer with GPT-5.
+export const answerFromStore = async (vectorStore, query) => {
+  const apiKey = process.env.OPENAI_API_KEY;
 
-  // const relevantDocs = await vectorStore.similaritySearch(
-  // "What is task decomposition?"
-  // );
-
-  // step 5: qa w/ customize the prompt
+  // step 4-5: retrieval + qa w/ customize the prompt
   const model = new ChatOpenAI({
     model: "gpt-5",
     ...(apiKey && { apiKey }),
@@ -110,6 +107,13 @@ Helpful Answer:`;
       similarity: score,
     })),
   };
+};
+
+// One-shot: build the store and answer in a single call. Used by the eval
+// harness, which deliberately measures the full load→chunk→embed→answer path.
+const chat = async (filePath = "./uploads/hbs-lean-startup.pdf", query) => {
+  const vectorStore = await buildVectorStore(filePath);
+  return answerFromStore(vectorStore, query);
 };
 
 export default chat;

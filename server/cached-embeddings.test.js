@@ -12,7 +12,11 @@ describe("CachedEmbeddings", () => {
     vi.resetModules();
   });
 
-  async function loadCachedEmbeddings({ connectShouldFail = false } = {}) {
+  async function loadCachedEmbeddings({
+    connectShouldFail = false,
+    mGetShouldFail = false,
+    execShouldFail = false,
+  } = {}) {
     vi.doMock("redis", () => ({
       createClient: () => ({
         isOpen: true,
@@ -20,12 +24,16 @@ describe("CachedEmbeddings", () => {
         connect: async () => {
           if (connectShouldFail) throw new Error("ECONNREFUSED");
         },
-        mGet: async (keys) => keys.map((k) => store.get(k) ?? null),
+        mGet: async (keys) => {
+          if (mGetShouldFail) throw new Error("The client is closed");
+          return keys.map((k) => store.get(k) ?? null);
+        },
         multi: () => {
           const ops = [];
           return {
             set: (key, val) => ops.push([key, val]),
             exec: async () => {
+              if (execShouldFail) throw new Error("The client is closed");
               for (const [key, val] of ops) store.set(key, val);
             },
           };
@@ -109,5 +117,44 @@ describe("CachedEmbeddings", () => {
     const result = await embeddings.embedDocuments(["chunk a"]);
     expect(embedSpy).toHaveBeenCalledTimes(1);
     expect(result).toEqual([[0.4, 0.5, 0.6]]);
+  });
+
+  it("treats every chunk as a miss when the cache lookup fails after connecting", async () => {
+    const { OpenAIEmbeddings, CachedEmbeddings } = await loadCachedEmbeddings({
+      mGetShouldFail: true,
+    });
+    const embedSpy = vi
+      .spyOn(OpenAIEmbeddings.prototype, "embedDocuments")
+      .mockImplementation(async (texts) => texts.map(() => [0.7, 0.8, 0.9]));
+
+    const embeddings = new CachedEmbeddings({
+      apiKey: "test-key",
+      model: "text-embedding-3-small",
+    });
+
+    const result = await embeddings.embedDocuments(["chunk a", "chunk b"]);
+    expect(embedSpy).toHaveBeenCalledWith(["chunk a", "chunk b"]);
+    expect(result).toEqual([
+      [0.7, 0.8, 0.9],
+      [0.7, 0.8, 0.9],
+    ]);
+  });
+
+  it("still returns embeddings when writing them back to the cache fails", async () => {
+    const { OpenAIEmbeddings, CachedEmbeddings } = await loadCachedEmbeddings({
+      execShouldFail: true,
+    });
+    vi.spyOn(OpenAIEmbeddings.prototype, "embedDocuments").mockImplementation(
+      async (texts) => texts.map(() => [0.1, 0.1, 0.1]),
+    );
+
+    const embeddings = new CachedEmbeddings({
+      apiKey: "test-key",
+      model: "text-embedding-3-small",
+    });
+
+    const result = await embeddings.embedDocuments(["chunk a"]);
+    expect(result).toEqual([[0.1, 0.1, 0.1]]);
+    expect(store.size).toBe(0);
   });
 });

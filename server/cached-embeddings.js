@@ -21,6 +21,9 @@ async function getRedisClient() {
   }
   redisClient = createClient({
     url: process.env.REDIS_URL || "redis://localhost:6379",
+    // Fail commands immediately while disconnected instead of queueing them
+    // until Redis comes back — otherwise a mid-request outage hangs the request.
+    disableOfflineQueue: true,
   });
   redisClient.on("error", (err) => {
     console.error("[Redis] connection error:", err.message);
@@ -80,9 +83,16 @@ export class CachedEmbeddings extends OpenAIEmbeddings {
     const missIndices = [];
     const missTexts = [];
 
-    // Step 1: probe cache for every chunk
+    // Step 1: probe cache for every chunk. If the lookup fails (Redis dropped
+    // after connecting), treat every chunk as a miss rather than failing the request.
     const keys = texts.map((t) => cacheKey(this.model, t));
-    const cached = await client.mGet(keys);
+    let cached;
+    try {
+      cached = await client.mGet(keys);
+    } catch (err) {
+      console.warn("[CachedEmbeddings] cache lookup failed, treating all as misses:", err.message);
+      cached = new Array(texts.length).fill(null);
+    }
 
     for (let i = 0; i < texts.length; i++) {
       if (cached[i]) {
@@ -111,7 +121,12 @@ export class CachedEmbeddings extends OpenAIEmbeddings {
           EX: TTL_SECONDS,
         });
       }
-      await pipeline.exec();
+      // A failed write only costs us the cache entry; the vectors are already in hand.
+      try {
+        await pipeline.exec();
+      } catch (err) {
+        console.warn("[CachedEmbeddings] cache write failed, skipping:", err.message);
+      }
     }
 
     return results;
