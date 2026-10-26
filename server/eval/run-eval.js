@@ -23,7 +23,8 @@ import { performance } from "perf_hooks";
 import { writeFileSync } from "fs";
 import { createClient } from "redis";
 import { ChatOpenAI } from "@langchain/openai";
-import chat, { EMBEDDING_MODEL } from "../chat.js";
+import chat, { EMBEDDING_MODEL, getChunkConfig } from "../chat.js";
+import { closeEmbeddingCache } from "../cached-embeddings.js";
 import { qaDataset } from "./qa-dataset.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -134,7 +135,8 @@ function retrievalCoverage(sources, evidenceKeywords) {
 async function main() {
   if (!process.env.OPENAI_API_KEY) {
     console.error("OPENAI_API_KEY not set — aborting.");
-    process.exit(1);
+    process.exitCode = 1;
+    return;
   }
 
   console.log(`Flushing Redis embedding cache for model=${EMBEDDING_MODEL} to force a real cold start...`);
@@ -212,9 +214,7 @@ async function main() {
       file: "hbs-lean-startup.pdf",
       pages: 26,
       chars: 90001,
-      chunkSize: 500,
-      chunkOverlap: 0,
-      approxChunks: Math.ceil(90001 / 500),
+      ...getChunkConfig(),
     },
     embeddingModel: EMBEDDING_MODEL,
     queryCount: qaDataset.length,
@@ -247,7 +247,11 @@ async function main() {
   console.log(`\nFull per-query results written to server/eval/results.json`);
 }
 
-main().catch((err) => {
-  console.error("Fatal error running eval:", err);
-  process.exit(1);
-});
+main()
+  .catch((err) => {
+    console.error("Fatal error running eval:", err);
+    process.exitCode = 1;
+  })
+  .finally(async () => {
+    await closeEmbeddingCache();
+  });
