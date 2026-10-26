@@ -23,7 +23,12 @@ import { performance } from "perf_hooks";
 import { writeFileSync } from "fs";
 import { createClient } from "redis";
 import { ChatOpenAI } from "@langchain/openai";
-import chat, { EMBEDDING_MODEL, getChunkConfig } from "../chat.js";
+import chat, {
+  EMBEDDING_MODEL,
+  DEFAULT_CHUNK_SIZE,
+  DEFAULT_CHUNK_OVERLAP,
+  getChunkConfig,
+} from "../chat.js";
 import { closeEmbeddingCache } from "../cached-embeddings.js";
 import { qaDataset } from "./qa-dataset.js";
 
@@ -240,11 +245,18 @@ async function main() {
     totalWallClockMs: Math.round(totalWallMs),
   };
 
-  writeFileSync(join(__dirname, "results.json"), JSON.stringify({ summary, results }, null, 2));
+  // The default config writes results.json (the numbers RESULTS.md cites);
+  // any other chunk config gets its own file so it can't clobber the baseline.
+  const { chunkSize, chunkOverlap } = getChunkConfig();
+  const outFile =
+    chunkSize === DEFAULT_CHUNK_SIZE && chunkOverlap === DEFAULT_CHUNK_OVERLAP
+      ? "results.json"
+      : `results-${chunkSize}-${chunkOverlap}.json`;
+  writeFileSync(join(__dirname, outFile), JSON.stringify({ summary, results }, null, 2));
 
   console.log("\n=== SUMMARY ===");
   console.log(JSON.stringify(summary, null, 2));
-  console.log(`\nFull per-query results written to server/eval/results.json`);
+  console.log(`\nFull per-query results written to server/eval/${outFile}`);
 }
 
 main()

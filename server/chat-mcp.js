@@ -60,6 +60,23 @@ const ensureConnected = async () => {
   await connectionPromise;
 };
 
+const WEB_ANSWER_TEMPLATE = `Answer the user's question using the web search results below.
+If the results don't answer it, say so instead of guessing.
+Keep the answer to three sentences maximum.
+
+Question: {question}
+
+Search Results:
+{searchResults}
+
+Helpful Answer:`;
+
+export const buildWebAnswerPrompt = (question, searchResults) =>
+  PromptTemplate.fromTemplate(WEB_ANSWER_TEMPLATE).format({
+    question,
+    searchResults: searchResults || "No such results available",
+  });
+
 const chatMCP = async (query) => {
   const apiKey = process.env.OPENAI_API_KEY;
 
@@ -82,23 +99,17 @@ const chatMCP = async (query) => {
       searchResults = toolResult.content[0].text;
     }
 
+    if (toolResult.isError) {
+      throw new Error(searchResults || "search_web tool failed");
+    }
+
     //Use the LLM to answer the question based on search result
     const model = new ChatOpenAI({
       model: "gpt-5",
       apiKey,
     });
 
-    const answerTemplate = `Summarize the search result.
-
-    Search Results:
-    {searchResults}
-
-    Helpful Answer:`;
-
-    const prompt = PromptTemplate.fromTemplate(answerTemplate);
-    const formattedPrompt = await prompt.format({
-      searchResults: searchResults || "No such results available",
-    });
+    const formattedPrompt = await buildWebAnswerPrompt(query, searchResults);
 
     const response = await model.invoke(formattedPrompt);
     const finalAnswer = response.content;

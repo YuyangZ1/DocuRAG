@@ -18,7 +18,7 @@ This project demonstrates a production-style RAG pipeline: cached embeddings, MC
 - **Redis-backed embedding cache** to avoid recomputing chunk vectors on every query
 - **Hybrid ranking** that fuses document and web-search answers based on RAG confidence
 - **MCP (Model Context Protocol)** integration for swappable tools (SerpAPI today, anything tomorrow)
-- Parallel execution of RAG and web search to roughly halve latency
+- Parallel execution of RAG and web search, with a document-only fallback if web search fails
 - Voice input (speech-to-text) and voice output (text-to-speech) modes
 
 ---
@@ -26,27 +26,28 @@ This project demonstrates a production-style RAG pipeline: cached embeddings, MC
 ## System Architecture
 
 ```
-                      ┌─────────────────────┐
-   User uploads PDF ─▶│ POST /upload        │
-                      │ multer → uploads/    │
-                      └─────────────────────┘
+                      ┌───────────────────────────┐
+   User uploads PDF ─▶│ POST /upload              │
+                      │ multer → uploads/<uuid>   │
+                      │ build vector store once   │
+                      │ (kept per session)        │
+                      └───────────────────────────┘
 
                       ┌──────────────────────┐
    User asks Q     ──▶│ GET /chat            │
                       └──────────┬───────────┘
                                  │
                 ┌────────────────┴─────────────────┐
-                │      Promise.all in parallel      │
+                │  Promise.allSettled in parallel   │
                 ▼                                   ▼
    ┌──── RAG path (chat.js) ────┐    ┌─── MCP path (chat-mcp.js) ──┐
-   │  PDFLoader → chunks         │    │  StdioClientTransport →     │
-   │  CachedEmbeddings           │    │  mcp-server.js              │
-   │    └─ Redis (SHA-256 key,   │    │    └─ SerpAPI (Google)      │
-   │       7-day TTL)            │    │  GPT-5 summarizes results   │
-   │  MemoryVectorStore          │    └─────────────────────────────┘
-   │  similaritySearchWithScore  │
-   │  GPT-5 answers + confidence │
-   └─────────────────────────────┘
+   │  session's vector store     │    │  StdioClientTransport →     │
+   │   (PDFLoader → chunks →     │    │  mcp-server.js              │
+   │    CachedEmbeddings →       │    │    └─ SerpAPI (Google)      │
+   │    Redis, built at upload)  │    │       title/snippet/link    │
+   │  similaritySearchWithScore  │    │  GPT-5 answers the question │
+   │  GPT-5 answers + confidence │    │  from the results           │
+   └─────────────────────────────┘    └─────────────────────────────┘
                 │                                   │
                 └────────────────┬──────────────────┘
                                  ▼
@@ -56,6 +57,8 @@ This project demonstrates a production-style RAG pipeline: cached embeddings, MC
                   │  0.55–0.75 → balanced     │
                   │  < 0.55 → web_primary     │
                   │  LLM fuses both answers   │
+                  │  (web/fusion failure →    │
+                  │   document_only answer)   │
                   └───────────────────────────┘
                                  ▼
                        Final Answer + sources
@@ -94,12 +97,15 @@ DocuRAG/
 │   ├── App.css
 │   └── index.css
 ├── server/
-│   ├── server.js              # Express entry, parallel orchestration
+│   ├── server.js              # Express entry, upload + per-session vector stores
+│   ├── answer-question.js     # Parallel RAG + web, fusion, document-only fallback
 │   ├── chat.js                # RAG pipeline (load, chunk, embed, retrieve, answer)
 │   ├── cached-embeddings.js   # Redis-backed OpenAIEmbeddings subclass
 │   ├── hybrid-ranker.js       # Confidence-based answer fusion
 │   ├── chat-mcp.js            # MCP client (consumes search_web tool)
 │   ├── mcp-server.js          # MCP server (wraps SerpAPI)
+│   ├── search-results.js      # Trims SerpAPI output to title/snippet/link
+│   ├── eval/                  # Eval harness, chunking sweep, results
 │   └── package.json
 ├── package.json
 └── README.md
@@ -153,17 +159,19 @@ This runs the React dev server on `http://localhost:3000` and the Express backen
 
 ## Design Decisions
 
-**Chunking** — `RecursiveCharacterTextSplitter` with `chunkSize: 500` and `chunkOverlap: 0`. Smaller chunks improve retrieval precision; the recursive splitter prefers natural boundaries (paragraph → sentence → word) over raw character splits.
+**Chunking** — `RecursiveCharacterTextSplitter` with `chunkSize: 500` and `chunkOverlap: 0` by default (overridable via `RAG_CHUNK_SIZE` / `RAG_CHUNK_OVERLAP` for experiments). The recursive splitter prefers natural boundaries (paragraph → sentence → word) over raw character splits. A sweep over overlap 0/50/100 found no accuracy gain — see the eval writeup.
 
-**Embedding cache** — Cache key is `embed:<sha256(chunk_content)>` with a 7-day TTL. Content-based hashing means caches survive re-uploads, filename changes, and even cross-document chunk reuse. Lookups are pipelined (`mGet` / `multi`) to minimize round trips. On Redis failure, the system degrades gracefully to direct OpenAI calls — caching is a speedup, not a hard dependency.
+**Embedding cache** — Cache key is `embed:<model>:<sha256(chunk_content)>` with a 7-day TTL. Content-based hashing means caches survive re-uploads, filename changes, and even cross-document chunk reuse; including the model means switching embedding models can't serve stale vectors. Lookups are pipelined (`mGet` / `multi`) to minimize round trips. Redis failures at any step degrade gracefully: can't connect → embed directly; lookup fails → treat everything as a miss; write-back fails → skip caching. Caching is a speedup, not a hard dependency.
 
-**Vector store** — `MemoryVectorStore` for the prototype. For production scale (>10k chunks), drop in `pgvector` or Pinecone without changing application code.
+**Vector store** — `MemoryVectorStore`, built once when a PDF is uploaded and kept per session, so a question only embeds the query and searches. For production scale (>10k chunks), drop in `pgvector` or Pinecone without changing application code.
+
+**Uploads** — Saved as `<uuid>.pdf` so two users uploading files with the same name can't overwrite each other.
 
 **Hybrid ranking strategy** — Three-tier (document_primary / balanced / web_primary) based on average top-k retrieval similarity. Tier thresholds chosen empirically; a labeled eval set would let you tune per-corpus. LLM-based fusion produces a coherent final answer instead of brittle hard-picking.
 
 **MCP for web search** — Wrapping SerpAPI as an MCP tool decouples the search backend from the chat orchestrator. Adding more tools (database lookup, email, file system) requires no changes to `chat-mcp.js`.
 
-**Parallel execution** — `Promise.all` for the RAG and web paths roughly halves end-to-end latency compared to the original sequential `await`.
+**Parallel execution** — The RAG and web paths run concurrently with `Promise.allSettled`, so the wait is the slower of the two rather than their sum. If web search or the fusion step fails, the document answer is returned on its own (`strategy: "document_only"`) instead of failing the request. The web path sends GPT-5 the user's question plus only the title/snippet/link of each result, not SerpAPI's raw JSON.
 
 ---
 
@@ -179,15 +187,16 @@ full writeup.
 | Answer correctness (GPT-5-as-judge) | 88% (22/25) |
 | Retrieval — avg. evidence coverage in top-4 context | 61.4% |
 | Retrieval — strict hit rate | 40% |
-| Latency — mean / p50 / p95 | 9.4s / 5.5s / 27.0s |
+| RAG-path latency — mean / p50 / p95 | 9.4s / 5.5s / 27.0s |
 | Embedding cache hit rate (post cold-start) | 100% |
-| Cache latency speedup (cold vs. warm) | 1.25× |
 
-The writeup also covers three findings the numbers surfaced: every judged-incorrect
-answer traced back to a retrieval miss (not a generation failure), the Redis cache
-eliminates ~100% of redundant embedding calls but barely moves end-to-end latency
-because GPT-5 generation — not embedding — dominates it, and the hybrid-ranker's
-confidence thresholds look miscalibrated against real queries on the actual document.
+Latency covers the document path only, not the full `/chat` request (web search and
+fusion aren't included). The writeup also covers the findings the numbers surfaced:
+every judged-incorrect answer traced back to a retrieval miss (not a generation failure),
+the Redis cache eliminates ~100% of redundant embedding calls (its latency effect isn't
+measurable from this run, since GPT-5 generation time varies far more between questions),
+the hybrid-ranker's confidence thresholds look miscalibrated against real queries, and
+adding chunk overlap didn't improve accuracy.
 
 ---
 
@@ -203,7 +212,7 @@ confidence thresholds look miscalibrated against real queries on the actual docu
 - Multi-document support with per-document collection namespacing
 - Cross-encoder reranker on top of dense retrieval for higher precision
 - Streaming responses for both the candidate answers and the final fused answer
-- Per-user session isolation (current prototype is single-user)
+- Evict idle sessions' vector stores (currently held in memory until the server restarts)
 - Production-grade vector store (pgvector / Pinecone) for >10k chunks
 
 ---

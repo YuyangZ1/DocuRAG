@@ -2,6 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 import { getJson } from "serpapi";
+import { formatSearchResults } from "./search-results.js";
 
 const SERPAPI_KEY = process.env.SERPAPI_KEY;
 
@@ -16,7 +17,7 @@ server.registerTool(
   "search_web",
   {
     description:
-      "Search the web using SerpAPI. Returns search result including organic results, snippets, and related information.",
+      "Search the web using SerpAPI. Returns the top organic results as title, snippet and link.",
     inputSchema: {
       query: z.string().describe("The search query to excute"),
       num: z
@@ -34,19 +35,20 @@ server.registerTool(
         api_key: SERPAPI_KEY,
       });
 
-      //Return all results as plain text
-      const fullResults = JSON.stringify(results);
-
+      //Return only title/snippet/link of the organic results
       return {
         content: [
           {
             type: "text",
-            text: fullResults,
+            text: formatSearchResults(results, num),
           },
         ],
       };
     } catch (error) {
+      //Flag the failure so the client treats it as an error instead of
+      //summarizing the error message as if it were a search result
       return {
+        isError: true,
         content: [
           {
             type: "text",

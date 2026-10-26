@@ -134,6 +134,8 @@ const strategyColor = (strategy) => {
       return "gold";
     case "web_primary":
       return "green"; // lime
+    case "document_only":
+      return "purple"; // web search unavailable
     default:
       return "default";
   }
