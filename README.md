@@ -4,9 +4,9 @@
   <img src="assets/demo.png" width="900" alt="DocuRAG Interface"/>
 </p>
 
-DocuRAG is a full-stack AI application that lets users upload PDF documents and ask natural-language questions about them. It combines retrieval-augmented generation (RAG) over the uploaded document with parallel web search, then fuses the two answers using a confidence-based hybrid ranking strategy.
+DocuRAG is a full-stack AI application that lets users upload PDF documents and ask natural-language questions about them. It retrieves relevant passages with hybrid retrieval (dense vector search + BM25 keyword search, fused with Reciprocal Rank Fusion), runs a web search in parallel, then fuses the document and web answers using a confidence-based strategy.
 
-This project demonstrates a production-style RAG pipeline: cached embeddings, MCP-based tool integration, parallel execution, and explainable answer fusion.
+This project demonstrates a production-style RAG pipeline: hybrid retrieval, cached embeddings, MCP-based tool integration, parallel execution, explainable answer fusion, and A/B-tested design choices.
 
 ---
 
@@ -14,9 +14,9 @@ This project demonstrates a production-style RAG pipeline: cached embeddings, MC
 
 - Upload PDF documents through a drag-and-drop UI
 - Ask natural-language questions about the document
-- Retrieval-augmented generation (RAG) with semantic search over chunked content
+- **Hybrid retrieval**: vector search (meaning) + BM25 keyword search (exact terms), merged with Reciprocal Rank Fusion
 - **Redis-backed embedding cache** to avoid recomputing chunk vectors on every query
-- **Hybrid ranking** that fuses document and web-search answers based on RAG confidence
+- **Hybrid answer fusion** that weighs the document answer against the web-search answer based on RAG confidence
 - **MCP (Model Context Protocol)** integration for swappable tools (SerpAPI today, anything tomorrow)
 - Parallel execution of RAG and web search, with a document-only fallback if web search fails
 - Voice input (speech-to-text) and voice output (text-to-speech) modes
@@ -29,7 +29,8 @@ This project demonstrates a production-style RAG pipeline: cached embeddings, MC
                       ┌───────────────────────────┐
    User uploads PDF ─▶│ POST /upload              │
                       │ multer → uploads/<uuid>   │
-                      │ build vector store once   │
+                      │ build index once:         │
+                      │   vector store + BM25     │
                       │ (kept per session)        │
                       └───────────────────────────┘
 
@@ -40,18 +41,20 @@ This project demonstrates a production-style RAG pipeline: cached embeddings, MC
                 ┌────────────────┴─────────────────┐
                 │  Promise.allSettled in parallel   │
                 ▼                                   ▼
-   ┌──── RAG path (chat.js) ────┐    ┌─── MCP path (chat-mcp.js) ──┐
-   │  session's vector store     │    │  StdioClientTransport →     │
+   ┌──── RAG path (chat.js) ─────┐    ┌─── MCP path (chat-mcp.js) ──┐
+   │  session's index            │    │  StdioClientTransport →     │
    │   (PDFLoader → chunks →     │    │  mcp-server.js              │
-   │    CachedEmbeddings →       │    │    └─ SerpAPI (Google)      │
-   │    Redis, built at upload)  │    │       title/snippet/link    │
-   │  similaritySearchWithScore  │    │  GPT-5 answers the question │
-   │  GPT-5 answers + confidence │    │  from the results           │
+   │    CachedEmbeddings/Redis   │    │    └─ SerpAPI (Google)      │
+   │    + BM25, built at upload) │    │       title/snippet/link    │
+   │  vector top-10 ─┐           │    │  GPT-5 answers the question │
+   │  BM25 top-10  ──┴─ RRF      │    │  from the results           │
+   │         → top-4 chunks      │    │                             │
+   │  GPT-5 answers + confidence │    │                             │
    └─────────────────────────────┘    └─────────────────────────────┘
                 │                                   │
                 └────────────────┬──────────────────┘
                                  ▼
-                  ┌──── Hybrid Ranker ────────┐
+                  ┌──── Answer Fusion ────────┐
                   │  Confidence ≥ 0.75 →      │
                   │    document_primary       │
                   │  0.55–0.75 → balanced     │
@@ -74,8 +77,9 @@ This project demonstrates a production-style RAG pipeline: cached embeddings, MC
 
 **Backend**
 - Node.js (ES modules), Express
-- LangChain (text splitters, vector store, retrievers, chat models)
+- LangChain (text splitters, vector store, chat models)
 - OpenAI API (GPT-5 for generation, text-embedding-3-small for embeddings)
+- BM25 and Reciprocal Rank Fusion implemented in-house (no extra dependency)
 - **Redis** for embedding cache
 - **Model Context Protocol (MCP) SDK** for tool integration
 - SerpAPI for web search
@@ -97,15 +101,18 @@ DocuRAG/
 │   ├── App.css
 │   └── index.css
 ├── server/
-│   ├── server.js              # Express entry, upload + per-session vector stores
+│   ├── server.js              # Express entry, upload + per-session document index
 │   ├── answer-question.js     # Parallel RAG + web, fusion, document-only fallback
-│   ├── chat.js                # RAG pipeline (load, chunk, embed, retrieve, answer)
+│   ├── chat.js                # RAG pipeline (load, chunk, index, retrieve, answer)
+│   ├── hybrid-retrieval.js    # Vector + BM25 candidates → RRF → top-k chunks
+│   ├── bm25.js                # In-memory BM25 keyword index
+│   ├── rrf.js                 # Reciprocal Rank Fusion
 │   ├── cached-embeddings.js   # Redis-backed OpenAIEmbeddings subclass
-│   ├── hybrid-ranker.js       # Confidence-based answer fusion
+│   ├── hybrid-ranker.js       # Confidence-based answer fusion (document vs. web)
 │   ├── chat-mcp.js            # MCP client (consumes search_web tool)
 │   ├── mcp-server.js          # MCP server (wraps SerpAPI)
 │   ├── search-results.js      # Trims SerpAPI output to title/snippet/link
-│   ├── eval/                  # Eval harness, chunking sweep, results
+│   ├── eval/                  # Eval harness, chunking sweep, retrieval A/B, results
 │   └── package.json
 ├── package.json
 └── README.md
@@ -147,6 +154,8 @@ SERPAPI_KEY=...
 REDIS_URL=redis://localhost:6379
 ```
 
+Optional: `RAG_RETRIEVAL=vector` switches retrieval back to vector-only (default is `hybrid`).
+
 ### 4. Start the app
 
 ```bash
@@ -154,6 +163,13 @@ npm run dev
 ```
 
 This runs the React dev server on `http://localhost:3000` and the Express backend on `http://localhost:5001` concurrently.
+
+### 5. Run the tests
+
+```bash
+cd server
+npm test
+```
 
 ---
 
@@ -163,11 +179,13 @@ This runs the React dev server on `http://localhost:3000` and the Express backen
 
 **Embedding cache** — Cache key is `embed:<model>:<sha256(chunk_content)>` with a 7-day TTL. Content-based hashing means caches survive re-uploads, filename changes, and even cross-document chunk reuse; including the model means switching embedding models can't serve stale vectors. Lookups are pipelined (`mGet` / `multi`) to minimize round trips. Redis failures at any step degrade gracefully: can't connect → embed directly; lookup fails → treat everything as a miss; write-back fails → skip caching. Caching is a speedup, not a hard dependency.
 
-**Vector store** — `MemoryVectorStore`, built once when a PDF is uploaded and kept per session, so a question only embeds the query and searches. For production scale (>10k chunks), drop in `pgvector` or Pinecone without changing application code.
+**Document index** — A `MemoryVectorStore` and a BM25 index over the same chunks, both built once when a PDF is uploaded and kept per session, so a question only embeds the query and searches. For production scale (>10k chunks), swap in `pgvector`, Pinecone, or a search engine with native hybrid search.
+
+**Hybrid retrieval** — Vector search matches meaning but can miss exact tokens such as names, numbers and acronyms; BM25 matches those literally. Each retriever nominates its top 10 chunks, and Reciprocal Rank Fusion (k = 60) merges the two lists by rank rather than raw score, since cosine similarity (0–1) and BM25 (unbounded) aren't on comparable scales. The top 4 fused chunks go to GPT-5. BM25 uses standard parameters (k1 = 1.2, b = 0.75) and the standard NLTK English stopword list; without stopwords, question filler such as "according to this note" dominated the keyword scores. RAG confidence is still the mean *vector* similarity of the chosen chunks, so the answer-fusion thresholds keep their calibrated meaning. Each returned source reports its `vectorRank` and `bm25Rank`.
 
 **Uploads** — Saved as `<uuid>.pdf` so two users uploading files with the same name can't overwrite each other.
 
-**Hybrid ranking strategy** — Three-tier (document_primary / balanced / web_primary) based on average top-k retrieval similarity. Tier thresholds chosen empirically; a labeled eval set would let you tune per-corpus. LLM-based fusion produces a coherent final answer instead of brittle hard-picking.
+**Answer fusion** (`hybrid-ranker.js`) — Separate from hybrid retrieval: this step combines the final document *answer* with the web *answer*. Three tiers (document_primary / balanced / web_primary) based on RAG confidence. Tier thresholds chosen empirically; a labeled eval set would let you tune per-corpus. LLM-based fusion produces a coherent final answer instead of brittle hard-picking.
 
 **MCP for web search** — Wrapping SerpAPI as an MCP tool decouples the search backend from the chat orchestrator. Adding more tools (database lookup, email, file system) requires no changes to `chat-mcp.js`.
 
@@ -179,25 +197,45 @@ This runs the React dev server on `http://localhost:3000` and the Express backen
 
 Retrieval and answer quality are measured, not assumed — see [`server/eval/`](server/eval/)
 for the harness (25 hand-written QA pairs grounded in the actual test PDF, real OpenAI +
-Redis calls, no mocking) and [`server/eval/RESULTS.md`](server/eval/RESULTS.md) for the
-full writeup.
+Redis calls, no mocking), [`server/eval/RESULTS.md`](server/eval/RESULTS.md) for the
+original writeup, and [`server/eval/HYBRID-RETRIEVAL.md`](server/eval/HYBRID-RETRIEVAL.md)
+for the hybrid retrieval A/B test.
+
+| Metric | Hybrid (default) | Vector-only |
+|---|---|---|
+| Answer correctness (GPT-5-as-judge, avg. of 3 runs) | 86.7% | 85.3% |
+| Retrieval — avg. evidence coverage in top-4 context | 76.0% | 80.0% |
+| Retrieval — strict hit rate (all evidence in top-4) | 64% | 68% |
 
 | Metric | Value |
 |---|---|
-| Answer correctness (GPT-5-as-judge) | 88% (22/25) |
-| Retrieval — avg. evidence coverage in top-4 context | 61.4% |
-| Retrieval — strict hit rate | 40% |
 | RAG-path latency — mean / p50 / p95 | 9.4s / 5.5s / 27.0s |
 | Embedding cache hit rate (post cold-start) | 100% |
 | Document indexing time, cold → warm cache (10 paired runs) | 924 ms → 189 ms (embedding step 784 ms → 46 ms) |
 
+**Hybrid vs. vector-only.** Same PDF, chunking, top-4, prompt and judge; only retrieval
+differs, with 3 interleaved runs per mode. The difference is within run-to-run noise:
+hybrid consistently fixes one question and breaks another. The test document is
+concept-heavy and its key terms are too common to discriminate ("MVP" appears in 28 of
+212 chunks), which is where BM25 helps least. Hybrid stays the default because it adds no
+measurable latency (median retrieval ~221 ms in both modes, dominated by embedding the
+query) and is expected to matter more on term-heavy documents such as manuals and
+contracts, which this eval set doesn't yet cover.
+
+**Measurement fix.** The PDF text extractor emits double spaces ("coined  the  term"), so
+the original raw substring check could never match 10 of the 56 evidence phrases. The
+retrieval numbers above use whitespace-normalized matching; the original writeup
+reported 61.4% coverage / 40% strict hit rate for the same vector-only setup. Answer
+correctness was unaffected, since it is judged by GPT-5.
+
 Latency covers the document path only, not the full `/chat` request (web search and
-fusion aren't included). The writeup also covers the findings the numbers surfaced:
-every judged-incorrect answer traced back to a retrieval miss (not a generation failure);
-the Redis cache removes ~94% of embedding time and ~80% of indexing time, which is a
-fixed ~0.7 s and small next to GPT-5 generation; the hybrid-ranker's confidence
-thresholds look miscalibrated against real queries; and neither chunk overlap nor larger
-chunks improved accuracy (3 runs per setting).
+fusion aren't included), and was measured before hybrid retrieval was added. The
+original writeup also covers the findings the numbers surfaced: every judged-incorrect
+answer traced back to a retrieval miss (not a generation failure); the Redis cache
+removes ~94% of embedding time and ~80% of indexing time, which is a fixed ~0.7 s and
+small next to GPT-5 generation; the answer-fusion confidence thresholds look
+miscalibrated against real queries; and neither chunk overlap nor larger chunks improved
+accuracy (3 runs per setting).
 
 ---
 
@@ -210,10 +248,12 @@ chunks improved accuracy (3 runs per setting).
 
 ## Future Improvements
 
+- Eval sets for term-heavy documents (manuals, contracts, financial reports) to find where hybrid retrieval pays off
+- Apply the whitespace-normalized matching to `run-eval.js` / `run-chunking-sweep.js` and refresh `RESULTS.md`
+- Cross-encoder reranker on top of hybrid retrieval for higher precision
 - Multi-document support with per-document collection namespacing
-- Cross-encoder reranker on top of dense retrieval for higher precision
 - Streaming responses for both the candidate answers and the final fused answer
-- Evict idle sessions' vector stores (currently held in memory until the server restarts)
+- Evict idle sessions' document indexes (currently held in memory until the server restarts)
 - Production-grade vector store (pgvector / Pinecone) for >10k chunks
 
 ---
