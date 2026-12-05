@@ -4,6 +4,8 @@ import { ChatOpenAI } from "@langchain/openai";
 import { PromptTemplate } from "@langchain/core/prompts";
 import { PDFLoader } from "@langchain/community/document_loaders/fs/pdf";
 import { CachedEmbeddings } from "./cached-embeddings.js";
+import { BM25Index } from "./bm25.js";
+import { retrieve } from "./hybrid-retrieval.js";
 
 // The Redis cache key includes the model name (embed:<model>:<sha256>), so
 // changing this safely starts a fresh set of cached vectors.
@@ -26,10 +28,11 @@ export const createTextSplitter = () => {
   });
 };
 
-// Load, chunk and embed a PDF into an in-memory vector store. The server calls
-// this once per upload and reuses the store for every question in that session,
-// so the PDF isn't re-parsed and re-indexed on each query.
-export const buildVectorStore = async (filePath) => {
+// Load, chunk and index a PDF: an in-memory vector store (embeddings) plus a
+// BM25 keyword index over the same chunks. The server calls this once per
+// upload and reuses the index for every question in that session, so the PDF
+// isn't re-parsed and re-indexed on each query.
+export const buildDocIndex = async (filePath) => {
   const apiKey = process.env.OPENAI_API_KEY;
 
   // step 1:
@@ -41,6 +44,10 @@ export const buildVectorStore = async (filePath) => {
   const textSplitter = createTextSplitter();
 
   const splitDocs = await textSplitter.splitDocuments(data);
+  // chunkId lets vector results and BM25 results refer to the same chunk.
+  splitDocs.forEach((doc, i) => {
+    doc.metadata = { ...doc.metadata, chunkId: i };
+  });
 
   // step 3
 
@@ -51,11 +58,14 @@ export const buildVectorStore = async (filePath) => {
     ...(apiKey && { apiKey }),
   });
 
-  return MemoryVectorStore.fromDocuments(splitDocs, embeddings);
+  const vectorStore = await MemoryVectorStore.fromDocuments(splitDocs, embeddings);
+  const bm25 = new BM25Index(splitDocs.map((doc) => doc.pageContent));
+
+  return { vectorStore, bm25, chunks: splitDocs };
 };
 
-// Retrieve from an already-built vector store and answer with GPT-5.
-export const answerFromStore = async (vectorStore, query) => {
+// Retrieve from an already-built document index and answer with GPT-5.
+export const answerFromIndex = async (index, query) => {
   const apiKey = process.env.OPENAI_API_KEY;
 
   // step 4-5: retrieval + qa w/ customize the prompt
@@ -73,19 +83,12 @@ Question: {question}
 Helpful Answer:`;
   const prompt = PromptTemplate.fromTemplate(template);
 
-  // Retrieve top-4 chunks WITH similarity scores.
-  // The scores let the hybrid ranker (see hybrid-ranker.js) judge how confident
-  // RAG is about the answer, which decides the fusion weighting with web results.
-  const docsWithScores = await vectorStore.similaritySearchWithScore(query, 4);
-  const relevantDocs = docsWithScores.map(([doc]) => doc);
-
-  // Average the top-k similarity scores into a single "RAG confidence" signal.
-  // Range: 0 (no semantic match anywhere) to 1 (perfect match).
-  const confidence =
-    docsWithScores.length > 0
-      ? docsWithScores.reduce((sum, [, score]) => sum + score, 0) /
-        docsWithScores.length
-      : 0;
+  // Pick the top-4 chunks: vector-only or vector + BM25 fused with RRF,
+  // depending on RAG_RETRIEVAL (see hybrid-retrieval.js). `confidence` is the
+  // mean vector similarity of the chosen chunks; the hybrid ranker
+  // (hybrid-ranker.js) uses it to weight the document answer against the web.
+  const { results, confidence } = await retrieve(index, query);
+  const relevantDocs = results.map((r) => r.doc);
 
   // Format context from retrieved documents
   const context = relevantDocs.map((doc) => doc.pageContent).join("\n\n");
@@ -102,9 +105,11 @@ Helpful Answer:`;
   return {
     text: response.content,
     confidence,
-    sources: docsWithScores.map(([doc, score]) => ({
-      content: doc.pageContent,
-      similarity: score,
+    sources: results.map((r) => ({
+      content: r.doc.pageContent,
+      similarity: r.similarity,
+      vectorRank: r.vectorRank,
+      bm25Rank: r.bm25Rank,
     })),
   };
 };
@@ -112,8 +117,8 @@ Helpful Answer:`;
 // One-shot: build the store and answer in a single call. Used by the eval
 // harness, which deliberately measures the full load→chunk→embed→answer path.
 const chat = async (filePath = "./uploads/hbs-lean-startup.pdf", query) => {
-  const vectorStore = await buildVectorStore(filePath);
-  return answerFromStore(vectorStore, query);
+  const index = await buildDocIndex(filePath);
+  return answerFromIndex(index, query);
 };
 
 export default chat;
