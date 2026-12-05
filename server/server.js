@@ -4,7 +4,7 @@ import dotenv from "dotenv"; //.env的文件，需要加这个package才能用
 import multer from "multer"; // Import multer
 import crypto from "crypto";
 import { unlink } from "fs/promises";
-import { buildVectorStore, answerFromStore } from "./chat.js";
+import { buildDocIndex, answerFromIndex } from "./chat.js";
 import chatMCP from "./chat-mcp.js";
 import { hybridRank } from "./hybrid-ranker.js";
 import { answerQuestion } from "./answer-question.js";
@@ -29,9 +29,10 @@ const upload = multer({ storage: storage });
 
 const PORT = 5001;
 
-// Per-session document state: { filePath, vectorStore }. Keyed by the
+// Per-session document state: { filePath, index } where index is
+// { vectorStore, bm25, chunks } from buildDocIndex(). Keyed by the
 // X-Session-Id header the frontend generates once per browser (see
-// src/utils/session.js). The vector store is built once at upload time, so
+// src/utils/session.js). The index is built once at upload time, so
 // each question only needs to embed the query and search — not re-parse,
 // re-chunk and re-index the whole PDF.
 const sessionDocs = new Map();
@@ -49,11 +50,11 @@ app.post("/upload", upload.single("file"), async (req, res) => {
   // Use multer to handle file upload
   const filePath = req.file.path; // The path where the file is saved
   try {
-    const vectorStore = await buildVectorStore(filePath);
+    const index = await buildDocIndex(filePath);
 
     // Replacing this session's document: drop the old file from disk too.
     const previous = sessionDocs.get(sessionId);
-    sessionDocs.set(sessionId, { filePath, vectorStore });
+    sessionDocs.set(sessionId, { filePath, index });
     if (previous) {
       unlink(previous.filePath).catch(() => {});
     }
@@ -85,7 +86,7 @@ app.get("/chat", async (req, res) => {
     // (see server/hybrid-ranker.js). If web search or fusion fails, the
     // document answer is returned on its own — see answer-question.js.
     const answer = await answerQuestion(question, {
-      rag: (q) => answerFromStore(doc.vectorStore, q),
+      rag: (q) => answerFromIndex(doc.index, q),
       web: chatMCP,
       fuse: hybridRank,
     });

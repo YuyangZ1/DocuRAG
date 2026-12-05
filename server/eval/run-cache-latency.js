@@ -23,8 +23,8 @@ import {
   EMBEDDING_MODEL,
   getChunkConfig,
   createTextSplitter,
-  buildVectorStore,
-  answerFromStore,
+  buildDocIndex,
+  answerFromIndex,
 } from "../chat.js";
 import { CachedEmbeddings, closeEmbeddingCache } from "../cached-embeddings.js";
 import { qaDataset } from "./qa-dataset.js";
@@ -107,11 +107,11 @@ async function timeIndexing() {
 
 async function timeRagPath() {
   let t = performance.now();
-  const { result: store, hits } = await quietly(() => buildVectorStore(PDF_PATH));
+  const { result: store, hits } = await quietly(() => buildDocIndex(PDF_PATH));
   const buildMs = performance.now() - t;
 
   t = performance.now();
-  const answer = await answerFromStore(store, QUESTION.question);
+  const answer = await answerFromIndex(store, QUESTION.question);
   const answerMs = performance.now() - t;
 
   return { buildMs, answerMs, totalMs: buildMs + answerMs, hits, answer: answer.text };
