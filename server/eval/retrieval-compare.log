@@ -1,0 +1,268 @@
+Building document index (vector store + BM25)...
+[Redis] connected
+[CachedEmbeddings] cache: 212/212 hit (100.0%)
+
+=== Part 1: retrieval only ===
+vector: coverage=0.8 strict=0.68 confidence=0.562
+hybrid: coverage=0.76 strict=0.64 confidence=0.544
+Questions where coverage changed: [
+ {
+  "id": 1,
+  "question": "What is a minimum viable product (MVP) according to this note?",
+  "vector": 1,
+  "hybrid": 0.5
+ },
+ {
+  "id": 5,
+  "question": "Who coined the term \"lean startup\"?",
+  "vector": 0.5,
+  "hybrid": 0
+ },
+ {
+  "id": 16,
+  "question": "What three situations does the note describe where lean startup methods yield fewer advantages?",
+  "vector": 0,
+  "hybrid": 0.5
+ },
+ {
+  "id": 17,
+  "question": "Why can't the \"launch early and often\" approach be used for an unmanned interplanetary mission?",
+  "vector": 0.5,
+  "hybrid": 1
+ },
+ {
+  "id": 20,
+  "question": "What two ways can an MVP be \"minimal,\" according to the note?",
+  "vector": 1,
+  "hybrid": 0
+ }
+]
+
+=== Part 2: answers, 3 run(s) per mode ===
+[vector r1 1/25] correct
+[vector r1 2/25] correct
+[vector r1 3/25] incorrect
+[vector r1 4/25] correct
+[vector r1 5/25] correct
+[vector r1 6/25] correct
+[vector r1 7/25] correct
+[vector r1 8/25] correct
+[vector r1 9/25] correct
+[vector r1 10/25] correct
+[vector r1 11/25] correct
+[vector r1 12/25] correct
+[vector r1 13/25] correct
+[vector r1 14/25] incorrect
+[vector r1 15/25] correct
+[vector r1 16/25] incorrect
+[vector r1 17/25] correct
+[vector r1 18/25] correct
+[vector r1 19/25] correct
+[vector r1 20/25] correct
+[vector r1 21/25] incorrect
+[vector r1 22/25] correct
+[vector r1 23/25] correct
+[vector r1 24/25] correct
+[vector r1 25/25] correct
+  spend so far: $0.1747
+[hybrid r1 1/25] incorrect
+[hybrid r1 2/25] correct
+[hybrid r1 3/25] correct
+[hybrid r1 4/25] correct
+[hybrid r1 5/25] correct
+[hybrid r1 6/25] correct
+[hybrid r1 7/25] correct
+[hybrid r1 8/25] correct
+[hybrid r1 9/25] correct
+[hybrid r1 10/25] correct
+[hybrid r1 11/25] correct
+[hybrid r1 12/25] correct
+[hybrid r1 13/25] correct
+[hybrid r1 14/25] incorrect
+[hybrid r1 15/25] correct
+[hybrid r1 16/25] correct
+[hybrid r1 17/25] correct
+[hybrid r1 18/25] correct
+[hybrid r1 19/25] correct
+[hybrid r1 20/25] correct
+[hybrid r1 21/25] incorrect
+[hybrid r1 22/25] correct
+[hybrid r1 23/25] correct
+[hybrid r1 24/25] correct
+[hybrid r1 25/25] correct
+  spend so far: $0.3106
+[vector r2 1/25] correct
+[vector r2 2/25] correct
+[vector r2 3/25] incorrect
+[vector r2 4/25] correct
+[vector r2 5/25] correct
+[vector r2 6/25] correct
+[vector r2 7/25] correct
+[vector r2 8/25] correct
+[vector r2 9/25] correct
+[vector r2 10/25] correct
+[vector r2 11/25] correct
+[vector r2 12/25] correct
+[vector r2 13/25] correct
+[vector r2 14/25] incorrect
+[vector r2 15/25] correct
+[vector r2 16/25] incorrect
+[vector r2 17/25] correct
+[vector r2 18/25] correct
+[vector r2 19/25] correct
+[vector r2 20/25] correct
+[vector r2 21/25] incorrect
+[vector r2 22/25] correct
+[vector r2 23/25] correct
+[vector r2 24/25] correct
+[vector r2 25/25] correct
+  spend so far: $0.479
+[hybrid r2 1/25] incorrect
+[hybrid r2 2/25] correct
+[hybrid r2 3/25] correct
+[hybrid r2 4/25] correct
+[hybrid r2 5/25] correct
+[hybrid r2 6/25] correct
+[hybrid r2 7/25] correct
+[hybrid r2 8/25] correct
+[hybrid r2 9/25] correct
+[hybrid r2 10/25] correct
+[hybrid r2 11/25] correct
+[hybrid r2 12/25] correct
+[hybrid r2 13/25] correct
+[hybrid r2 14/25] incorrect
+[hybrid r2 15/25] correct
+[hybrid r2 16/25] correct
+[hybrid r2 17/25] correct
+[hybrid r2 18/25] correct
+[hybrid r2 19/25] correct
+[hybrid r2 20/25] correct
+[hybrid r2 21/25] incorrect
+[hybrid r2 22/25] correct
+[hybrid r2 23/25] correct
+[hybrid r2 24/25] correct
+[hybrid r2 25/25] correct
+  spend so far: $0.6353
+[vector r3 1/25] correct
+[vector r3 2/25] correct
+[vector r3 3/25] correct
+[vector r3 4/25] correct
+[vector r3 5/25] correct
+[vector r3 6/25] correct
+[vector r3 7/25] correct
+[vector r3 8/25] correct
+[vector r3 9/25] correct
+[vector r3 10/25] correct
+[vector r3 11/25] correct
+[vector r3 12/25] correct
+[vector r3 13/25] correct
+[vector r3 14/25] incorrect
+[vector r3 15/25] correct
+[vector r3 16/25] incorrect
+[vector r3 17/25] correct
+[vector r3 18/25] correct
+[vector r3 19/25] correct
+[vector r3 20/25] correct
+[vector r3 21/25] incorrect
+[vector r3 22/25] correct
+[vector r3 23/25] correct
+[vector r3 24/25] correct
+[vector r3 25/25] correct
+  spend so far: $0.8051
+[hybrid r3 1/25] incorrect
+[hybrid r3 2/25] correct
+[hybrid r3 3/25] incorrect
+[hybrid r3 4/25] correct
+[hybrid r3 5/25] correct
+[hybrid r3 6/25] correct
+[hybrid r3 7/25] correct
+[hybrid r3 8/25] correct
+[hybrid r3 9/25] correct
+[hybrid r3 10/25] correct
+[hybrid r3 11/25] correct
+[hybrid r3 12/25] correct
+[hybrid r3 13/25] correct
+[hybrid r3 14/25] incorrect
+[hybrid r3 15/25] correct
+[hybrid r3 16/25] correct
+[hybrid r3 17/25] correct
+[hybrid r3 18/25] correct
+[hybrid r3 19/25] correct
+[hybrid r3 20/25] correct
+[hybrid r3 21/25] incorrect
+[hybrid r3 22/25] correct
+[hybrid r3 23/25] correct
+[hybrid r3 24/25] correct
+[hybrid r3 25/25] correct
+  spend so far: $0.96
+
+=== Answer accuracy ===
+{
+  "vector": {
+    "runs": 3,
+    "avgAccuracy": 0.853,
+    "accuracyByRun": [
+      0.84,
+      0.84,
+      0.88
+    ],
+    "failedQuestionIdsByRun": [
+      [
+        3,
+        14,
+        16,
+        21
+      ],
+      [
+        3,
+        14,
+        16,
+        21
+      ],
+      [
+        14,
+        16,
+        21
+      ]
+    ],
+    "alwaysFailed": [
+      14,
+      16,
+      21
+    ]
+  },
+  "hybrid": {
+    "runs": 3,
+    "avgAccuracy": 0.867,
+    "accuracyByRun": [
+      0.88,
+      0.88,
+      0.84
+    ],
+    "failedQuestionIdsByRun": [
+      [
+        1,
+        14,
+        21
+      ],
+      [
+        1,
+        14,
+        21
+      ],
+      [
+        1,
+        3,
+        14,
+        21
+      ]
+    ],
+    "alwaysFailed": [
+      1,
+      14,
+      21
+    ]
+  }
+}
+
+Written to /Users/cheriezhou/Desktop/DocuRAG/server/eval/retrieval-compare-results.json
