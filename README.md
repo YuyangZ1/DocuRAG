@@ -204,8 +204,8 @@ for the hybrid retrieval A/B test.
 | Metric | Hybrid (default) | Vector-only |
 |---|---|---|
 | Answer correctness (GPT-5-as-judge, avg. of 3 runs) | 86.7% | 85.3% |
-| Retrieval — avg. evidence coverage in top-4 context | 76.0% | 80.0% |
-| Retrieval — strict hit rate (all evidence in top-4) | 64% | 68% |
+| Retrieval — avg. evidence coverage in top-4 context | 74.0% | 80.0% |
+| Retrieval — strict hit rate (all evidence in top-4) | 60% | 68% |
 
 | Metric | Value |
 |---|---|
@@ -224,14 +224,17 @@ contracts, which this eval set doesn't yet cover.
 
 **Measurement fix.** The PDF text extractor emits double spaces ("coined  the  term"), so
 the original raw substring check could never match 10 of the 56 evidence phrases. The
-retrieval numbers above use whitespace-normalized matching; the original writeup
-reported 61.4% coverage / 40% strict hit rate for the same vector-only setup. Answer
+retrieval numbers above use whitespace-normalized matching within each chunk; the
+original writeup reported 61.4% coverage / 40% strict hit rate for the same vector-only
+setup. Re-scoring reproduced every original per-question score exactly before applying
+the fix. Answer
 correctness was unaffected, since it is judged by GPT-5.
 
 Latency covers the document path only, not the full `/chat` request (web search and
 fusion aren't included), and was measured before hybrid retrieval was added. The
 original writeup also covers the findings the numbers surfaced: every judged-incorrect
-answer traced back to a retrieval miss (not a generation failure); the Redis cache
+answer traced back to missing retrieved evidence (not a generation failure) — 91% of
+answers were correct when any evidence was retrieved vs. 10% when none was; the Redis cache
 removes ~94% of embedding time and ~80% of indexing time, which is a fixed ~0.7 s and
 small next to GPT-5 generation; the answer-fusion confidence thresholds look
 miscalibrated against real queries; and neither chunk overlap nor larger chunks improved
@@ -249,7 +252,6 @@ accuracy (3 runs per setting).
 ## Future Improvements
 
 - Eval sets for term-heavy documents (manuals, contracts, financial reports) to find where hybrid retrieval pays off
-- Apply the whitespace-normalized matching to `run-eval.js` / `run-chunking-sweep.js` and refresh `RESULTS.md`
 - Cross-encoder reranker on top of hybrid retrieval for higher precision
 - Multi-document support with per-document collection namespacing
 - Streaming responses for both the candidate answers and the final fused answer

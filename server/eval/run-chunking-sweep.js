@@ -19,6 +19,7 @@ import { ChatOpenAI } from "@langchain/openai";
 import chat, { EMBEDDING_MODEL } from "../chat.js";
 import { closeEmbeddingCache } from "../cached-embeddings.js";
 import { qaDataset } from "./qa-dataset.js";
+import { retrievalCoverage } from "./coverage.js";
 import {
   installUsageTracker,
   usageSummary,
@@ -131,17 +132,6 @@ Respond with ONLY a JSON object, no other text: {"verdict": "correct" | "incorre
     return { verdict: "unparseable", reason: response.content?.slice(0, 200) };
   }
   return parsed;
-}
-
-function retrievalCoverage(sources, evidenceKeywords) {
-  const context = sources.map((s) => s.content).join(" \n ").toLowerCase();
-  const matched = evidenceKeywords.filter((k) => context.includes(k.toLowerCase()));
-  return {
-    matched: matched.length,
-    total: evidenceKeywords.length,
-    coverage: matched.length / evidenceKeywords.length,
-    missingKeywords: evidenceKeywords.filter((k) => !matched.includes(k)),
-  };
 }
 
 function summarizeRun(config, runIndex, results, totalWallMs) {
@@ -262,7 +252,10 @@ async function runOne(config, runIndex, judgeModel) {
         chat(PDF_PATH, item.question),
       );
       const latencyMs = performance.now() - startedAt;
-      const coverage = retrievalCoverage(ragResult.sources, item.evidenceKeywords);
+      const coverage = retrievalCoverage(
+        ragResult.sources.map((s) => s.content),
+        item.evidenceKeywords,
+      );
       const judgeVerdict = await judge(
         judgeModel,
         item.question,

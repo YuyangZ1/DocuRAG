@@ -31,6 +31,7 @@ import chat, {
 } from "../chat.js";
 import { closeEmbeddingCache } from "../cached-embeddings.js";
 import { qaDataset } from "./qa-dataset.js";
+import { retrievalCoverage } from "./coverage.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: join(__dirname, "../.env") });
@@ -126,17 +127,6 @@ Respond with ONLY a JSON object, no other text: {"verdict": "correct" | "incorre
   return parsed;
 }
 
-function retrievalCoverage(sources, evidenceKeywords) {
-  const context = sources.map((s) => s.content).join(" \n ").toLowerCase();
-  const matched = evidenceKeywords.filter((k) => context.includes(k.toLowerCase()));
-  return {
-    matched: matched.length,
-    total: evidenceKeywords.length,
-    coverage: matched.length / evidenceKeywords.length,
-    missingKeywords: evidenceKeywords.filter((k) => !matched.includes(k)),
-  };
-}
-
 async function main() {
   if (!process.env.OPENAI_API_KEY) {
     console.error("OPENAI_API_KEY not set — aborting.");
@@ -162,7 +152,10 @@ async function main() {
       );
       const latencyMs = performance.now() - startedAt;
 
-      const coverage = retrievalCoverage(ragResult.sources, item.evidenceKeywords);
+      const coverage = retrievalCoverage(
+        ragResult.sources.map((s) => s.content),
+        item.evidenceKeywords,
+      );
       const judgeVerdict = await judge(
         judgeModel,
         item.question,

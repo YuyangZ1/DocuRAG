@@ -28,6 +28,7 @@ import { retrieve, FINAL_K, CANDIDATE_K, RETRIEVAL_MODES } from "../hybrid-retri
 import { RRF_K } from "../rrf.js";
 import { closeEmbeddingCache } from "../cached-embeddings.js";
 import { qaDataset } from "./qa-dataset.js";
+import { retrievalCoverage } from "./coverage.js";
 import { installUsageTracker, usageSummary, BudgetExceededError } from "./usage-tracker.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -39,19 +40,6 @@ const DEFAULT_RUNS = 3;
 
 const mean = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
 const r3 = (x) => Number(x.toFixed(3));
-
-// Whitespace is collapsed before matching. The PDF text extractor often emits
-// double spaces ("coined  the  term"), so a raw substring check can never
-// match 10 of the 56 evidence phrases no matter what is retrieved. run-eval.js
-// and run-chunking-sweep.js still use the raw check (kept so their published
-// numbers stay reproducible); see eval/HYBRID-RETRIEVAL.md.
-const normalize = (s) => s.toLowerCase().replace(/\s+/g, " ");
-
-function coverageOf(contents, evidenceKeywords) {
-  const context = normalize(contents.join(" "));
-  const missing = evidenceKeywords.filter((k) => !context.includes(normalize(k)));
-  return { coverage: 1 - missing.length / evidenceKeywords.length, missing };
-}
 
 function extractJson(text) {
   const match = text.match(/\{[\s\S]*\}/);
@@ -93,7 +81,7 @@ async function retrievalOnly(index) {
       const t = performance.now();
       const { results, confidence } = await retrieve(index, item.question, { mode });
       const retrievalMs = performance.now() - t;
-      const { coverage, missing } = coverageOf(
+      const { coverage, missingKeywords: missing } = retrievalCoverage(
         results.map((r) => r.doc.pageContent),
         item.evidenceKeywords,
       );
