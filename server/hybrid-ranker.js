@@ -8,7 +8,7 @@
 //   - Low confidence (< 0.55): trust the web, treat document as background.
 //
 // The actual fusion is done by an LLM, prompted with the strategy and weights.
-// This is a deliberately simple weighted-fusion design — easy to defend in interviews,
+// This is a deliberately simple weighted-fusion design — easy to reason about,
 // easy to extend later with rerankers like RRF or cross-encoder rescoring.
 
 import { ChatOpenAI } from "@langchain/openai";
