@@ -11,6 +11,7 @@
 import { OpenAIEmbeddings } from "@langchain/openai";
 import { createClient } from "redis";
 import crypto from "crypto";
+import { REDIS_CONNECT_TIMEOUT_MS } from "./timeouts.js";
 
 // Singleton Redis client (lazy init, reused across requests)
 let redisClient = null;
@@ -24,6 +25,13 @@ async function getRedisClient() {
     // Fail commands immediately while disconnected instead of queueing them
     // until Redis comes back — otherwise a mid-request outage hangs the request.
     disableOfflineQueue: true,
+    // By default connect() retries forever and never rejects, so the
+    // direct-embed fallback below would never run. Fail on the first attempt
+    // instead; the next upload creates a fresh client and tries again.
+    socket: {
+      connectTimeout: REDIS_CONNECT_TIMEOUT_MS,
+      reconnectStrategy: false,
+    },
   });
   redisClient.on("error", (err) => {
     console.error("[Redis] connection error:", err.message);

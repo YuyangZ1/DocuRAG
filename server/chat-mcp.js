@@ -4,6 +4,12 @@ import { fileURLToPath } from "url";
 import { dirname, join } from "path";
 import { ChatOpenAI } from "@langchain/openai";
 import { PromptTemplate } from "@langchain/core/prompts";
+import { CHAT_MODEL } from "./models.js";
+import {
+  MCP_TOOL_TIMEOUT_MS,
+  WEB_ANSWER_TIMEOUT_MS,
+  invokeWithTimeout,
+} from "./timeouts.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -85,13 +91,17 @@ const chatMCP = async (query) => {
     await ensureConnected();
 
     //Always perform web search
-    const toolResult = await client.callTool({
-      name: "search_web",
-      arguments: {
-        query: query,
-        num: 5,
+    const toolResult = await client.callTool(
+      {
+        name: "search_web",
+        arguments: {
+          query: query,
+          num: 5,
+        },
       },
-    });
+      undefined,
+      { timeout: MCP_TOOL_TIMEOUT_MS },
+    );
 
     let searchResults = "";
 
@@ -105,13 +115,18 @@ const chatMCP = async (query) => {
 
     //Use the LLM to answer the question based on search result
     const model = new ChatOpenAI({
-      model: "gpt-5",
+      model: CHAT_MODEL,
       apiKey,
     });
 
     const formattedPrompt = await buildWebAnswerPrompt(query, searchResults);
 
-    const response = await model.invoke(formattedPrompt);
+    const response = await invokeWithTimeout(
+      model,
+      formattedPrompt,
+      WEB_ANSWER_TIMEOUT_MS,
+      "Web answer",
+    );
     const finalAnswer = response.content;
 
     return { text: finalAnswer };

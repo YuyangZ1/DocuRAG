@@ -3,6 +3,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { z } from "zod";
 import { getJson } from "serpapi";
 import { formatSearchResults } from "./search-results.js";
+import { SERPAPI_TIMEOUT_MS } from "./timeouts.js";
 
 const SERPAPI_KEY = process.env.SERPAPI_KEY;
 
@@ -33,6 +34,7 @@ server.registerTool(
         q: query,
         num: num,
         api_key: SERPAPI_KEY,
+        timeout: SERPAPI_TIMEOUT_MS,
       });
 
       //Return only title/snippet/link of the organic results

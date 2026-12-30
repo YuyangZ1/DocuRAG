@@ -1,14 +1,14 @@
 // usage-tracker.js
-// Tallies GPT-5 token usage across every ChatOpenAI.invoke() in the process
+// Tallies GPT token usage across every ChatOpenAI.invoke() in the process
 // (the RAG answer in chat.js and the judge calls alike) and aborts once the
 // estimated spend crosses a budget, so an eval run can't drain the account.
 //
-// Prices are USD per 1M tokens for gpt-5 (output includes reasoning tokens).
+// Prices are USD per 1M tokens for gpt-6.1-terra (output includes reasoning tokens).
 // This is an estimate from LangChain's usage_metadata, not a billing figure.
 
 import { ChatOpenAI } from "@langchain/openai";
 
-const PRICE_PER_M = { input: 1.25, cachedInput: 0.125, output: 10 };
+const PRICE_PER_M = { input: 1, cachedInput: 0.05, output: 5 };
 
 export const usage = { calls: 0, inputTokens: 0, cachedInputTokens: 0, outputTokens: 0 };
 

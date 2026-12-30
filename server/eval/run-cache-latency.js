@@ -27,6 +27,7 @@ import {
   answerFromIndex,
 } from "../chat.js";
 import { CachedEmbeddings, closeEmbeddingCache } from "../cached-embeddings.js";
+import { CHAT_MODEL } from "../models.js";
 import { qaDataset } from "./qa-dataset.js";
 import {
   installUsageTracker,
@@ -174,7 +175,7 @@ async function main() {
     generatedAt: new Date().toISOString(),
     document: { file: "hbs-lean-startup.pdf", ...getChunkConfig() },
     embeddingModel: EMBEDDING_MODEL,
-    generationModel: "gpt-5",
+    generationModel: CHAT_MODEL,
     rounds: ROUNDS,
     question: { id: QUESTION.id, text: QUESTION.question },
     part1Indexing: { rounds: [], summary: null },

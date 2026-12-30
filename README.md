@@ -46,10 +46,10 @@ This project demonstrates a production-style RAG pipeline: hybrid retrieval, cac
    │   (PDFLoader → chunks →     │    │  mcp-server.js              │
    │    CachedEmbeddings/Redis   │    │    └─ SerpAPI (Google)      │
    │    + BM25, built at upload) │    │       title/snippet/link    │
-   │  vector top-10 ─┐           │    │  GPT-5 answers the question │
+   │  vector top-10 ─┐           │    │  GPT answers the question   │
    │  BM25 top-10  ──┴─ RRF      │    │  from the results           │
    │         → top-4 chunks      │    │                             │
-   │  GPT-5 answers + confidence │    │                             │
+   │  GPT answers + confidence   │    │                             │
    └─────────────────────────────┘    └─────────────────────────────┘
                 │                                   │
                 └────────────────┬──────────────────┘
@@ -78,7 +78,7 @@ This project demonstrates a production-style RAG pipeline: hybrid retrieval, cac
 **Backend**
 - Node.js (ES modules), Express
 - LangChain (text splitters, vector store, chat models)
-- OpenAI API (GPT-5 for generation, text-embedding-3-small for embeddings)
+- OpenAI API (GPT-6.1 Terra for generation, text-embedding-3-small for embeddings)
 - BM25 and Reciprocal Rank Fusion implemented in-house (no extra dependency)
 - **Redis** for embedding cache
 - **Model Context Protocol (MCP) SDK** for tool integration
@@ -107,6 +107,8 @@ DocuRAG/
 │   ├── hybrid-retrieval.js    # Vector + BM25 candidates → RRF → top-k chunks
 │   ├── bm25.js                # In-memory BM25 keyword index
 │   ├── rrf.js                 # Reciprocal Rank Fusion
+│   ├── models.js              # Chat model name, set in one place
+│   ├── timeouts.js            # Time limits for every external call
 │   ├── cached-embeddings.js   # Redis-backed OpenAIEmbeddings subclass
 │   ├── hybrid-ranker.js       # Confidence-based answer fusion (document vs. web)
 │   ├── chat-mcp.js            # MCP client (consumes search_web tool)
@@ -187,6 +189,8 @@ npm test
 
 **Answer fusion** (`hybrid-ranker.js`) — Separate from hybrid retrieval: this step combines the final document *answer* with the web *answer*. Three tiers (document_primary / balanced / web_primary) based on RAG confidence. Tier thresholds chosen empirically; a labeled eval set would let you tune per-corpus. LLM-based fusion produces a coherent final answer instead of brittle hard-picking.
 
+**Timeouts** (`timeouts.js`) — Every external call has an upper bound: Redis connect 2 s, embeddings 15 s per attempt with one retry, web search 10 s, document answer 60 s, web answer and fusion 30 s each. GPT limits cover the total time including retries. A stalled web search or fusion falls back to the document answer; a stalled document answer returns an error that the UI shows.
+
 **MCP for web search** — Wrapping SerpAPI as an MCP tool decouples the search backend from the chat orchestrator. Adding more tools (database lookup, email, file system) requires no changes to `chat-mcp.js`.
 
 **Parallel execution** — The RAG and web paths run concurrently with `Promise.allSettled`, so the wait is the slower of the two rather than their sum. If web search or the fusion step fails, the document answer is returned on its own (`strategy: "document_only"`) instead of failing the request. The web path sends GPT-5 the user's question plus only the title/snippet/link of each result, not SerpAPI's raw JSON.
@@ -200,6 +204,9 @@ for the harness (25 hand-written QA pairs grounded in the actual test PDF, real 
 Redis calls, no mocking), [`server/eval/RESULTS.md`](server/eval/RESULTS.md) for the
 original writeup, and [`server/eval/HYBRID-RETRIEVAL.md`](server/eval/HYBRID-RETRIEVAL.md)
 for the hybrid retrieval A/B test.
+
+> These numbers were measured with `gpt-5`, which OpenAI shut down in December 2026. The app
+> now uses `gpt-6.1-terra`; answer correctness and latency have not been re-measured on it yet.
 
 | Metric | Hybrid (default) | Vector-only |
 |---|---|---|

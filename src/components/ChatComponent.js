@@ -144,7 +144,11 @@ const ChatComponent = (props) => {
       }
     } catch (error) {
       console.error(`Error: ${error}`);
-      handleResp(question, error);
+      // RenderQA shows answer.error: prefer the server's reason, and fall back
+      // to the network error when the server never responded.
+      handleResp(question, {
+        error: error.response?.data?.error || error.message,
+      });
     } finally {
       setIsLoading(false);
     }

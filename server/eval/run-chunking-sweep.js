@@ -18,6 +18,7 @@ import { createClient } from "redis";
 import { ChatOpenAI } from "@langchain/openai";
 import chat, { EMBEDDING_MODEL } from "../chat.js";
 import { closeEmbeddingCache } from "../cached-embeddings.js";
+import { CHAT_MODEL } from "../models.js";
 import { qaDataset } from "./qa-dataset.js";
 import { retrievalCoverage } from "./coverage.js";
 import {
@@ -317,7 +318,7 @@ async function main() {
   const runsPerConfig = args.runs ?? RUNS_PER_CONFIG;
   installUsageTracker(Number(process.env.EVAL_BUDGET_USD ?? Infinity));
 
-  const judgeModel = new ChatOpenAI({ model: "gpt-5", apiKey: process.env.OPENAI_API_KEY });
+  const judgeModel = new ChatOpenAI({ model: CHAT_MODEL, apiKey: process.env.OPENAI_API_KEY });
   let rawRuns = [];
   if (args.append && existsSync(OUT_PATH)) {
     rawRuns = JSON.parse(readFileSync(OUT_PATH, "utf8")).rawRuns;
@@ -339,7 +340,7 @@ async function main() {
       generatedAt: new Date().toISOString(),
       pipeline: "server/chat.js",
       embeddingModel: EMBEDDING_MODEL,
-      judgeModel: "gpt-5",
+      judgeModel: CHAT_MODEL,
       queryCount: qaDataset.length,
       configs: CONFIGS,
       runSummaries,

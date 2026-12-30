@@ -27,6 +27,7 @@ import { buildDocIndex, answerFromIndex, getChunkConfig, EMBEDDING_MODEL } from 
 import { retrieve, FINAL_K, CANDIDATE_K, RETRIEVAL_MODES } from "../hybrid-retrieval.js";
 import { RRF_K } from "../rrf.js";
 import { closeEmbeddingCache } from "../cached-embeddings.js";
+import { CHAT_MODEL } from "../models.js";
 import { qaDataset } from "./qa-dataset.js";
 import { retrievalCoverage } from "./coverage.js";
 import { installUsageTracker, usageSummary, BudgetExceededError } from "./usage-tracker.js";
@@ -187,7 +188,7 @@ async function main() {
     generatedAt: new Date().toISOString(),
     pdf: "uploads/hbs-lean-startup.pdf",
     embeddingModel: EMBEDDING_MODEL,
-    generationAndJudgeModel: "gpt-5",
+    generationAndJudgeModel: CHAT_MODEL,
     chunking: getChunkConfig(),
     finalK: FINAL_K,
     candidateK: CANDIDATE_K,
@@ -211,7 +212,7 @@ async function main() {
 
     if (!retrievalOnlyFlag) {
       console.log(`\n=== Part 2: answers, ${runs} run(s) per mode ===`);
-      const judgeModel = new ChatOpenAI({ model: "gpt-5", apiKey: process.env.OPENAI_API_KEY });
+      const judgeModel = new ChatOpenAI({ model: CHAT_MODEL, apiKey: process.env.OPENAI_API_KEY });
       output.answerRuns = [];
       try {
         for (let i = 1; i <= runs; i += 1) {

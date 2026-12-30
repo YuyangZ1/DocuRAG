@@ -70,7 +70,7 @@ const App = () => {
           <span className="tech-chip cyan">MCP</span>
           <span className="tech-chip">REDIS</span>
           <span className="tech-chip">SERPAPI</span>
-          <span className="tech-chip violet">GPT-5</span>
+          <span className="tech-chip violet">GPT-6.1</span>
         </span>
       </div>
 

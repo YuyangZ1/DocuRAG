@@ -4,8 +4,15 @@ import { ChatOpenAI } from "@langchain/openai";
 import { PromptTemplate } from "@langchain/core/prompts";
 import { PDFLoader } from "@langchain/community/document_loaders/fs/pdf";
 import { CachedEmbeddings } from "./cached-embeddings.js";
+import { CHAT_MODEL } from "./models.js";
 import { BM25Index } from "./bm25.js";
 import { retrieve } from "./hybrid-retrieval.js";
+import {
+  DOCUMENT_ANSWER_TIMEOUT_MS,
+  EMBEDDING_MAX_RETRIES,
+  EMBEDDING_TIMEOUT_MS,
+  invokeWithTimeout,
+} from "./timeouts.js";
 
 // The Redis cache key includes the model name (embed:<model>:<sha256>), so
 // changing this safely starts a fresh set of cached vectors.
@@ -55,6 +62,8 @@ export const buildDocIndex = async (filePath) => {
   // See cached-embeddings.js for the cache key design (SHA-256 of chunk content, 7-day TTL).
   const embeddings = new CachedEmbeddings({
     model: EMBEDDING_MODEL,
+    timeout: EMBEDDING_TIMEOUT_MS,
+    maxRetries: EMBEDDING_MAX_RETRIES,
     ...(apiKey && { apiKey }),
   });
 
@@ -64,13 +73,13 @@ export const buildDocIndex = async (filePath) => {
   return { vectorStore, bm25, chunks: splitDocs };
 };
 
-// Retrieve from an already-built document index and answer with GPT-5.
+// Retrieve from an already-built document index and answer with the chat model.
 export const answerFromIndex = async (index, query) => {
   const apiKey = process.env.OPENAI_API_KEY;
 
   // step 4-5: retrieval + qa w/ customize the prompt
   const model = new ChatOpenAI({
-    model: "gpt-5",
+    model: CHAT_MODEL,
     ...(apiKey && { apiKey }),
   });
 
@@ -100,7 +109,12 @@ Helpful Answer:`;
   });
 
   // Get response from the model
-  const response = await model.invoke(formattedPrompt);
+  const response = await invokeWithTimeout(
+    model,
+    formattedPrompt,
+    DOCUMENT_ANSWER_TIMEOUT_MS,
+    "Document answer",
+  );
 
   return {
     text: response.content,

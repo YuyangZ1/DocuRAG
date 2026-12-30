@@ -13,6 +13,8 @@
 
 import { ChatOpenAI } from "@langchain/openai";
 import { PromptTemplate } from "@langchain/core/prompts";
+import { CHAT_MODEL } from "./models.js";
+import { FUSION_TIMEOUT_MS, invokeWithTimeout } from "./timeouts.js";
 
 // Thresholds chosen empirically for OpenAI text-embedding-3-small + this RAG setup.
 // They can be tuned per-corpus if needed.
@@ -77,7 +79,7 @@ export async function hybridRank(query, ragResult, webResult) {
   const { strategy, ragWeight, webWeight } = decideStrategy(ragConfidence);
 
   const model = new ChatOpenAI({
-    model: "gpt-5",
+    model: CHAT_MODEL,
     apiKey: process.env.OPENAI_API_KEY,
   });
 
@@ -92,7 +94,7 @@ export async function hybridRank(query, ragResult, webResult) {
     webAnswer: webResult.text,
   });
 
-  const response = await model.invoke(formatted);
+  const response = await invokeWithTimeout(model, formatted, FUSION_TIMEOUT_MS, "Answer fusion");
 
   return {
     finalAnswer: response.content,

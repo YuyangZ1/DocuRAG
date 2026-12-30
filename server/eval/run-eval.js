@@ -30,6 +30,7 @@ import chat, {
   getChunkConfig,
 } from "../chat.js";
 import { closeEmbeddingCache } from "../cached-embeddings.js";
+import { CHAT_MODEL } from "../models.js";
 import { qaDataset } from "./qa-dataset.js";
 import { retrievalCoverage } from "./coverage.js";
 
@@ -138,7 +139,7 @@ async function main() {
   const flushed = await flushEmbeddingCache();
   console.log(`Flushed ${flushed} cached embedding key(s).\n`);
 
-  const judgeModel = new ChatOpenAI({ model: "gpt-5", apiKey: process.env.OPENAI_API_KEY });
+  const judgeModel = new ChatOpenAI({ model: CHAT_MODEL, apiKey: process.env.OPENAI_API_KEY });
 
   const results = [];
   const startAll = performance.now();
@@ -222,7 +223,7 @@ async function main() {
       strictHitRateAt4: Number(retrievalStrictHitRate.toFixed(3)),
     },
     answerCorrectness: {
-      judgeModel: "gpt-5",
+      judgeModel: CHAT_MODEL,
       accuracy: Number(answerAccuracy.toFixed(3)),
       correct: judgeCorrect,
       total: ok.length,
