@@ -1,0 +1,29 @@
+Copyright (c) 2026 Yuyang Zhou. All rights reserved.
+
+This repository is published so that its source code can be read and
+evaluated. It is not open source.
+
+You may view the source code on GitHub and fork it on GitHub, as GitHub's
+Terms of Service allow for public repositories. You may also run it locally,
+unmodified, to evaluate it.
+
+You may not, without prior written permission from the copyright holder:
+
+  1. copy, reproduce or redistribute this software or any substantial part
+     of it, in source or compiled form, beyond what is stated above;
+  2. modify it or create derivative works based on it;
+  3. use it in any commercial or non-commercial product, service or research
+     publication;
+  4. present it, or any part of it, as your own work, in any form or
+     setting.
+
+Third-party packages used by this project remain under their own licenses.
+
+To request permission, contact the author through
+https://github.com/YuyangZ1.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE
+USE OF THE SOFTWARE.

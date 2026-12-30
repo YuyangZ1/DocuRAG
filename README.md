@@ -82,8 +82,18 @@ cd server && npm test
 - **The document answer comes first.** Web search and fusion can fail without failing the request.
 - **Web search sits behind MCP**, so the search provider can change without touching the chat code.
 
-More detail, code layout and next steps: [`docs/DESIGN.md`](docs/DESIGN.md).
+More detail, code layout and future ideas: [`docs/DESIGN.md`](docs/DESIGN.md).
 
-## Author
+## Roadmap
 
-Yuyang Zhou
+- [x] **Hybrid retrieval** — vector + BM25, compared against vector-only
+- [x] **Reliability** — time limits and fallbacks, tested against stalled services
+- [x] **Checkable sources** — PDF pages and web links under every answer
+- [ ] **Smarter web search** — search only when the document can't answer
+- [ ] **Broader evaluation** — more document types, re-scored on the current model
+
+## License
+
+Copyright © 2026 Yuyang Zhou. All rights reserved.
+
+This code is published for reading and evaluation only; it is not open source. Copying, modifying, redistributing or reusing it, or presenting any part of it as your own work, requires written permission. See [LICENSE](LICENSE).
