@@ -1,8 +1,11 @@
 import { describe, it, expect, vi } from "vitest";
 import { answerQuestion } from "./answer-question.js";
 
-const ragResp = { text: "doc answer", confidence: 0.6, sources: [] };
-const webResp = { text: "web answer" };
+const ragResp = { text: "doc answer", confidence: 0.6, sources: [{ content: "passage", page: 3 }] };
+const webResp = {
+  text: "web answer",
+  sources: [{ id: 1, title: "A page", link: "https://example.com" }],
+};
 const fusedResp = {
   finalAnswer: "fused answer",
   strategy: "balanced",
@@ -26,6 +29,8 @@ describe("answerQuestion", () => {
       strategy: "balanced",
       ragAnswer: "doc answer",
       mcpAnswer: "web answer",
+      sources: ragResp.sources,
+      webSources: webResp.sources,
     });
   });
 
@@ -46,6 +51,8 @@ describe("answerQuestion", () => {
       ragWeight: 1,
       webWeight: 0,
       mcpAnswer: null,
+      sources: ragResp.sources,
+      webSources: [],
     });
   });
 
@@ -62,6 +69,8 @@ describe("answerQuestion", () => {
       finalAnswer: "doc answer",
       strategy: "document_only",
       mcpAnswer: "web answer",
+      sources: ragResp.sources,
+      webSources: webResp.sources,
     });
   });
 

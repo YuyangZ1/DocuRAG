@@ -3,8 +3,10 @@
 // The raw JSON carries pagination, ads, search metadata, etc. — passing all of
 // it wastes tokens and distracts the model, so we keep only title/snippet/link.
 
+const topOrganic = (results, num) => (results?.organic_results ?? []).slice(0, num);
+
 export function formatSearchResults(results, num) {
-  const organic = (results?.organic_results ?? []).slice(0, num);
+  const organic = topOrganic(results, num);
   if (organic.length === 0) {
     return "";
   }
@@ -16,4 +18,14 @@ export function formatSearchResults(results, num) {
         .join("\n"),
     )
     .join("\n\n");
+}
+
+// The same results as a list for the UI. `id` matches the [n] numbering in
+// formatSearchResults, which the web answer uses for its citations.
+export function extractWebSources(results, num) {
+  return topOrganic(results, num).map((r, i) => ({
+    id: i + 1,
+    title: r.title || r.link || "Untitled",
+    link: r.link ?? null,
+  }));
 }

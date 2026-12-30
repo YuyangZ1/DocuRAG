@@ -96,7 +96,7 @@ DocuRAG/
 │   ├── components/
 │   │   ├── ChatComponent.js   # Chat input + voice modes
 │   │   ├── PdfUploader.js     # Drag-and-drop PDF upload
-│   │   └── RenderQA.js        # Final answer + collapsible candidates
+│   │   └── RenderQA.js        # Final answer + collapsible sources and candidates
 │   ├── App.js
 │   ├── App.css
 │   └── index.css
@@ -188,6 +188,8 @@ npm test
 **Uploads** — Saved as `<uuid>.pdf` so two users uploading files with the same name can't overwrite each other.
 
 **Answer fusion** (`hybrid-ranker.js`) — Separate from hybrid retrieval: this step combines the final document *answer* with the web *answer*. Three tiers (document_primary / balanced / web_primary) based on RAG confidence. Tier thresholds chosen empirically; a labeled eval set would let you tune per-corpus. LLM-based fusion produces a coherent final answer instead of brittle hard-picking.
+
+**Sources** — `/chat` returns the four retrieved passages with their PDF page (`sources`) and the web results with title and link (`webSources`), and the UI lists them under each answer. Web results keep the `[n]` numbering the model sees, so its citations can be matched to a link. The page is the position in the PDF file, which may differ from a printed page number. These are the passages and results the model was given, not proof that each one was used.
 
 **Timeouts** (`timeouts.js`) — Every external call has an upper bound: Redis connect 2 s, embeddings 15 s per attempt with one retry, web search 10 s, document answer 60 s, web answer and fusion 30 s each. GPT limits cover the total time including retries. A stalled web search or fusion falls back to the document answer; a stalled document answer returns an error that the UI shows.
 

@@ -4,7 +4,7 @@
 // failure fails the request — if the web path or the fusion step fails, we
 // still return the document answer, labelled as document-only.
 
-function documentOnly(ragResp, mcpAnswer = null) {
+function documentOnly(ragResp, webResp = null) {
   return {
     finalAnswer: ragResp.text,
     strategy: "document_only",
@@ -12,7 +12,9 @@ function documentOnly(ragResp, mcpAnswer = null) {
     webWeight: 0,
     confidence: ragResp.confidence,
     ragAnswer: ragResp.text,
-    mcpAnswer,
+    mcpAnswer: webResp?.text ?? null,
+    sources: ragResp.sources ?? [],
+    webSources: webResp?.sources ?? [],
   };
 }
 
@@ -47,7 +49,7 @@ export async function answerQuestion(question, { rag, web, fuse }) {
     fused = await fuse(question, ragResp, mcpResp);
   } catch (err) {
     console.warn("[answerQuestion] fusion failed, answering from document only:", err.message);
-    return documentOnly(ragResp, mcpResp.text);
+    return documentOnly(ragResp, mcpResp);
   }
 
   return {
@@ -59,5 +61,8 @@ export async function answerQuestion(question, { rag, web, fuse }) {
     // Keep the raw candidates so the UI can show "show your work" details.
     ragAnswer: ragResp.text,
     mcpAnswer: mcpResp.text,
+    // What each candidate was based on, so the user can check the answer.
+    sources: ragResp.sources ?? [],
+    webSources: mcpResp.sources ?? [],
   };
 }

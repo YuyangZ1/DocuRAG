@@ -121,6 +121,8 @@ Helpful Answer:`;
     confidence,
     sources: results.map((r) => ({
       content: r.doc.pageContent,
+      // Position in the PDF file, which can differ from the printed page number.
+      page: r.doc.metadata?.loc?.pageNumber ?? null,
       similarity: r.similarity,
       vectorRank: r.vectorRank,
       bm25Rank: r.bm25Rank,

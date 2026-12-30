@@ -125,6 +125,29 @@ const toggleStyle = {
   marginTop: "10px",
 };
 
+const sourceItemStyle = {
+  maxWidth: "78%",
+  background: "rgba(255, 255, 255, 0.02)",
+  color: "rgba(245, 245, 245, 0.8)",
+  borderRadius: "6px",
+  padding: "8px 12px",
+  marginBottom: "6px",
+  fontSize: "12px",
+  lineHeight: "1.6",
+  border: "1px solid rgba(255, 255, 255, 0.06)",
+  overflowWrap: "anywhere",
+};
+
+const sourcePageStyle = {
+  color: "#22d3ee",
+  fontFamily: "JetBrains Mono, monospace",
+  fontSize: "11px",
+  marginBottom: "4px",
+};
+
+// Links come from search results, so only render real web addresses as links.
+const isWebLink = (link) => /^https?:\/\//i.test(link || "");
+
 // Tag color by hybrid-ranker strategy
 const strategyColor = (strategy) => {
   switch (strategy) {
@@ -143,7 +166,10 @@ const strategyColor = (strategy) => {
 
 const QAItem = ({ each }) => {
   const [showCandidates, setShowCandidates] = useState(false);
+  const [showSources, setShowSources] = useState(false);
   const a = each.answer || {};
+  const sources = a.sources || [];
+  const webSources = a.webSources || [];
 
   return (
     <div style={containerStyle}>
@@ -169,6 +195,64 @@ const QAItem = ({ each }) => {
               )}
             </div>
             <div style={finalAnswerStyle}>{a.finalAnswer}</div>
+          </div>
+        )}
+
+        {/* Sources: PDF passages and web pages the answer was based on */}
+        {(sources.length > 0 || webSources.length > 0) && (
+          <div>
+            <button
+              style={toggleStyle}
+              aria-expanded={showSources}
+              onClick={() => setShowSources(!showSources)}
+            >
+              {showSources ? "▾ hide sources" : "▸ show sources"} (
+              {sources.length + webSources.length})
+            </button>
+            {showSources && (
+              <div>
+                {sources.length > 0 && (
+                  <div>
+                    <div style={candidateLabel}>
+                      <span>›</span> document · passages consulted
+                    </div>
+                    {sources.map((s, i) => (
+                      <div key={i} style={sourceItemStyle}>
+                        <div style={sourcePageStyle}>
+                          {s.page ? `PDF page ${s.page}` : "PDF page unknown"}
+                        </div>
+                        {/* The PDF extractor leaves double spaces and hard line breaks */}
+                        {(s.content || "").replace(/\s+/g, " ").trim()}
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {webSources.length > 0 && (
+                  <div>
+                    <div style={candidateLabel}>
+                      <span>›</span> web · search results consulted
+                    </div>
+                    {webSources.map((s) => (
+                      <div key={s.id} style={sourceItemStyle}>
+                        [{s.id}]{" "}
+                        {isWebLink(s.link) ? (
+                          <a
+                            href={s.link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            style={{ color: "#22d3ee" }}
+                          >
+                            {s.title}
+                          </a>
+                        ) : (
+                          s.title
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         )}
 

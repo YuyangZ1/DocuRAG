@@ -129,7 +129,10 @@ const chatMCP = async (query) => {
     );
     const finalAnswer = response.content;
 
-    return { text: finalAnswer };
+    return {
+      text: finalAnswer,
+      sources: toolResult.structuredContent?.sources ?? [],
+    };
   } catch (error) {
     //If connection error, reset client to allow reconnection on next request
     if (client) {

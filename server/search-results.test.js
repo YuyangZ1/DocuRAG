@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { formatSearchResults } from "./search-results.js";
+import { extractWebSources, formatSearchResults } from "./search-results.js";
 import { buildWebAnswerPrompt } from "./chat-mcp.js";
 
 describe("formatSearchResults", () => {
@@ -26,6 +26,28 @@ describe("formatSearchResults", () => {
 
   it("returns an empty string when there are no organic results", () => {
     expect(formatSearchResults({}, 5)).toBe("");
+  });
+});
+
+describe("extractWebSources", () => {
+  it("numbers sources the same way as the text given to the model", () => {
+    const raw = {
+      organic_results: [
+        { title: "First", snippet: "a", link: "https://a" },
+        { snippet: "b", link: "https://b" },
+        { title: "Third", snippet: "c", link: "https://c" },
+      ],
+    };
+
+    expect(extractWebSources(raw, 2)).toEqual([
+      { id: 1, title: "First", link: "https://a" },
+      { id: 2, title: "https://b", link: "https://b" },
+    ]);
+    expect(formatSearchResults(raw, 2)).toContain("[1] First");
+  });
+
+  it("returns an empty list when there are no organic results", () => {
+    expect(extractWebSources({}, 5)).toEqual([]);
   });
 });
 

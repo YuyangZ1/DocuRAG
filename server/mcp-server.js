@@ -2,7 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 import { getJson } from "serpapi";
-import { formatSearchResults } from "./search-results.js";
+import { extractWebSources, formatSearchResults } from "./search-results.js";
 import { SERPAPI_TIMEOUT_MS } from "./timeouts.js";
 
 const SERPAPI_KEY = process.env.SERPAPI_KEY;
@@ -45,6 +45,8 @@ server.registerTool(
             text: formatSearchResults(results, num),
           },
         ],
+        //Same results, same numbering, for the UI's source list
+        structuredContent: { sources: extractWebSources(results, num) },
       };
     } catch (error) {
       //Flag the failure so the client treats it as an error instead of
