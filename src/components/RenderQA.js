@@ -164,6 +164,19 @@ const strategyColor = (strategy) => {
   }
 };
 
+const strategyLabel = {
+  document_primary: "Mainly document",
+  balanced: "Document + web",
+  web_primary: "Mainly web",
+  document_only: "Document only",
+};
+
+// The model marks key facts as **bold**. Everything else stays plain text.
+const withBold = (text) =>
+  String(text)
+    .split(/\*\*(\S(?:[^*\n]*\S)?)\*\*/g)
+    .map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part));
+
 const QAItem = ({ each }) => {
   const [showCandidates, setShowCandidates] = useState(false);
   const [showSources, setShowSources] = useState(false);
@@ -188,13 +201,12 @@ const QAItem = ({ each }) => {
             <div style={finalAnswerHeader}>
               <span style={finalAnswerLabel}>◆ FINAL ANSWER</span>
               {a.strategy && (
-                <Tag color={strategyColor(a.strategy)}>{a.strategy}</Tag>
-              )}
-              {typeof a.confidence === "number" && (
-                <Tag>RAG·conf {a.confidence.toFixed(2)}</Tag>
+                <Tag color={strategyColor(a.strategy)}>
+                  {strategyLabel[a.strategy] || a.strategy}
+                </Tag>
               )}
             </div>
-            <div style={finalAnswerStyle}>{a.finalAnswer}</div>
+            <div style={finalAnswerStyle}>{withBold(a.finalAnswer)}</div>
           </div>
         )}
 
@@ -274,8 +286,11 @@ const QAItem = ({ each }) => {
                       {typeof a.ragWeight === "number" && (
                         <Tag>w {a.ragWeight}</Tag>
                       )}
+                      {typeof a.confidence === "number" && (
+                        <Tag>passage similarity {a.confidence.toFixed(2)}</Tag>
+                      )}
                     </div>
-                    <div style={candidateStyleRag}>{a.ragAnswer}</div>
+                    <div style={candidateStyleRag}>{withBold(a.ragAnswer)}</div>
                   </div>
                 )}
                 {a.mcpAnswer && a.mcpAnswer !== "N/A" && (
@@ -286,7 +301,7 @@ const QAItem = ({ each }) => {
                         <Tag>w {a.webWeight}</Tag>
                       )}
                     </div>
-                    <div style={candidateStyleMcp}>{a.mcpAnswer}</div>
+                    <div style={candidateStyleMcp}>{withBold(a.mcpAnswer)}</div>
                   </div>
                 )}
               </div>

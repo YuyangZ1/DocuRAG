@@ -37,3 +37,14 @@ test("hides the sources button when there are none", () => {
   show({ finalAnswer: "final" });
   expect(screen.queryByRole("button", { name: /sources/i })).toBeNull();
 });
+
+test("shows **bold** from the model as bold text and leaves other asterisks alone", () => {
+  show({ finalAnswer: "Report in **24 hours**. 2 ** 3 * 4" });
+  expect(screen.getByText("24 hours").tagName).toBe("STRONG");
+  expect(screen.getByText(/2 \*\* 3 \* 4/)).toBeTruthy();
+});
+
+test("labels where the answer came from in plain words", () => {
+  show({ finalAnswer: "final", strategy: "balanced", confidence: 0.62 });
+  expect(screen.getByText("Document + web")).toBeTruthy();
+});

@@ -15,8 +15,16 @@
 [Quick start](#quick-start) · [Results](#results) · [How it works in detail](docs/DESIGN.md)
 
 <p align="center">
-  <img src="assets/demo.png" width="900" alt="DocuRAG: upload a PDF and ask questions about it"/>
+  <img src="assets/demo.png" width="900" alt="DocuRAG answers with the company's 24-hour deadline from PDF page 3 and the 72-hour GDPR rule from the web"/>
 </p>
+
+One question, two sources: the sample company's own **24-hour** rule comes from page 3 of the PDF, and the **72-hour** GDPR rule comes from the web. Both can be checked on the spot.
+
+<p align="center">
+  <img src="assets/web-sources.png" width="900" alt="Links to the web pages behind the answer, starting with Article 33 of the GDPR"/>
+</p>
+
+<sub>Actual DocuRAG output. The PDF is a sample policy written for this demo, for a fictional company; the web links are live search results.</sub>
 
 ## Features
 
@@ -47,7 +55,7 @@ Answer quality was measured with `gpt-5`. Full method: [`server/eval/RESULTS.md`
 
 | Check | What is verified |
 |---|---|
-| **78 automated tests** | Run on every push, covering the server and the interface |
+| **80 automated tests** | Run on every push, covering the server and the interface |
 | **Continuity tests** | Interruptions to Redis, OpenAI and web search are simulated to confirm users still get a clear response |
 | **Source accuracy** | Page numbers are traced from the PDF to the final answer |
 | **Input handling** | Empty questions, scanned PDFs and wrong file types get a clear message |

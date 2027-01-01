@@ -38,7 +38,7 @@ const sectionBlockStyle = {
 const renderQAStyle = {
   ...sectionBlockStyle,
   minHeight: "340px",
-  maxHeight: "460px",
+  maxHeight: "max(460px, 70vh)",
   overflowY: "auto",
   marginBottom: 0,
 };
