@@ -327,7 +327,7 @@ const RenderQA = (props) => {
             letterSpacing: "0.02em",
           }}
         >
-          // upload a document and ask a question to begin
+          {"// upload a document and ask a question to begin"}
         </div>
       )}
       {conversation?.map((each, index) => (

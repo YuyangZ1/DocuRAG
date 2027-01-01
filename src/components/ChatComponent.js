@@ -33,8 +33,6 @@ const ChatComponent = (props) => {
     transcript,
     listening,
     resetTranscript,
-    browserSupportsSpeechRecognition,
-    isMicrophoneAvailable,
   } = useSpeechRecognition();
 
   useEffect(() => {
@@ -63,6 +61,8 @@ const ChatComponent = (props) => {
       (async () => await onSearch(transcript))();
       setIsRecording(false);
     }
+    // Runs when speech ends; onSearch is recreated on every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [listening, transcript]);
 
   const talk = (what2say) => {

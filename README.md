@@ -1,5 +1,6 @@
 # DocuRAG
 
+[![CI](https://github.com/YuyangZ1/DocuRAG/actions/workflows/ci.yml/badge.svg)](https://github.com/YuyangZ1/DocuRAG/actions/workflows/ci.yml)
 ![React 18](https://img.shields.io/badge/React-18-61dafb)
 ![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933)
 ![MCP](https://img.shields.io/badge/tools-MCP-8a63d2)
@@ -46,7 +47,7 @@ Answer quality was measured with `gpt-5`. Full method: [`server/eval/RESULTS.md`
 
 | Check | What is verified |
 |---|---|
-| **78 automated tests** | Cover the server and the interface |
+| **78 automated tests** | Run on every push, covering the server and the interface |
 | **Continuity tests** | Interruptions to Redis, OpenAI and web search are simulated to confirm users still get a clear response |
 | **Source accuracy** | Page numbers are traced from the PDF to the final answer |
 | **Input handling** | Empty questions, scanned PDFs and wrong file types get a clear message |
@@ -112,7 +113,7 @@ You need Node.js 20+, Redis, and API keys for [OpenAI](https://platform.openai.c
 | Backend | Node.js, Express, LangChain, MCP SDK |
 | AI and search | OpenAI (`gpt-6.1-terra`, `text-embedding-3-small`), SerpAPI |
 | Cache | Redis |
-| Tests | Vitest, Jest |
+| Tests | Vitest, Jest, GitHub Actions |
 
 ## Roadmap
 
