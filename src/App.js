@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import AccessGate from "./components/AccessGate";
 import PdfUploader from "./components/PdfUploader";
 import ChatComponent from "./components/ChatComponent";
 import RenderQA from "./components/RenderQA";
@@ -47,6 +48,7 @@ const App = () => {
   const [conversation, setConversation] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [suggestion, setSuggestion] = useState(null);
   const { Header, Content } = Layout;
   const { Title, Text } = Typography;
 
@@ -56,15 +58,16 @@ const App = () => {
 
   return (
     <Layout className="app-shell">
+      <AccessGate />
       {/* ── Top status bar ─────────────────────────────────────── */}
       <div className="status-bar">
         <span className="status-indicator">
           <span className="status-dot"></span>
           LIVE
         </span>
-        <span>v1.0.0</span>
-        <span>·</span>
-        <span>node 20 · react 18</span>
+        <span className="status-detail">v1.0.0</span>
+        <span className="status-detail">·</span>
+        <span className="status-detail">node 22 · react 18</span>
         <span className="status-spacer"></span>
         <span className="tech-chips">
           <span className="tech-chip cyan">RAG</span>
@@ -86,12 +89,16 @@ const App = () => {
       {/* ── Main content panel ─────────────────────────────────── */}
       <Content className="app-content">
         <div className="main-panel">
-          <div style={sectionBlockStyle}>
+          <div className="panel-section" style={sectionBlockStyle}>
             <div className="section-title">DOC · upload</div>
-            <PdfUploader isUploading={isUploading} setIsUploading={setIsUploading} />
+            <PdfUploader
+              isUploading={isUploading}
+              setIsUploading={setIsUploading}
+              onSampleReady={(text) => setSuggestion({ text })}
+            />
           </div>
 
-          <div style={renderQAStyle}>
+          <div className="panel-section" style={renderQAStyle}>
             <div className="section-title">Q&amp;A · conversation log</div>
             <RenderQA conversation={conversation} isLoading={isLoading} />
           </div>
@@ -99,12 +106,13 @@ const App = () => {
       </Content>
 
       {/* ── Floating chat dock ─────────────────────────────────── */}
-      <div style={chatComponentStyle}>
+      <div className="chat-dock" style={chatComponentStyle}>
         <ChatComponent
           handleResp={handleResp}
           isLoading={isLoading}
           setIsLoading={setIsLoading}
           isUploading={isUploading}
+          suggestion={suggestion}
         />
       </div>
 

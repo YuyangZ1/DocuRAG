@@ -28,6 +28,8 @@ const choose = (container, ...files) =>
   fireEvent.change(container.querySelector('input[type="file"]'), { target: { files } });
 
 beforeEach(() => {
+  localStorage.clear();
+  axios.get.mockReset().mockResolvedValue({ data: { ok: true } });
   axios.post.mockReset();
   jest.spyOn(console, "error").mockImplementation(() => {});
 });
@@ -73,4 +75,46 @@ test("says so when the server cannot be reached", async () => {
   const { container } = render(<App />);
   choose(container, pdf("a.pdf"));
   expect(await screen.findByText(/a\.pdf: Could not reach the server/)).toBeInTheDocument();
+});
+
+test("loads the sample and fills in its question, without sending it", async () => {
+  axios.post.mockResolvedValueOnce({ data: { ok: true } });
+  render(<App />);
+  fireEvent.click(screen.getByRole("button", { name: /try the sample document/i }));
+  expect(await screen.findByText("data-breach-policy.pdf")).toBeInTheDocument();
+  expect(axios.post.mock.calls[0][0]).toMatch(/\/sample$/);
+  await waitFor(() =>
+    expect(screen.getByPlaceholderText(/ask DocuRAG/i).value).toMatch(/compare with GDPR/),
+  );
+  expect(axios.get.mock.calls.some(([address]) => /\/chat/.test(address))).toBe(false);
+});
+
+const refusal = (error) =>
+  Object.assign(new Error("401"), { response: { status: 401, data: { error } } });
+
+test("asks for the access code, explains a wrong one and opens with the right one", async () => {
+  axios.get.mockRejectedValueOnce(refusal("Please enter the access code."));
+  render(<App />);
+  const input = await screen.findByLabelText("Access code");
+
+  axios.get.mockRejectedValueOnce(refusal("That access code is not correct."));
+  fireEvent.change(input, { target: { value: "wrong" } });
+  fireEvent.click(screen.getByRole("button", { name: "Open demo" }));
+  expect(await screen.findByText("That access code is not correct.")).toBeInTheDocument();
+
+  fireEvent.change(input, { target: { value: "right" } });
+  await waitFor(() => {
+    fireEvent.click(screen.getByRole("button", { name: /Open demo/ }));
+    expect(axios.get).toHaveBeenCalledTimes(3);
+  });
+  expect(axios.get.mock.calls[2][1].headers["X-Access-Code"]).toBe("right");
+  await waitFor(() =>
+    expect(document.querySelector(".ant-modal-wrap")).not.toBeVisible(),
+  );
+});
+
+test("does not ask for a code when the server needs none", async () => {
+  render(<App />);
+  await waitFor(() => expect(axios.get).toHaveBeenCalled());
+  expect(screen.queryByLabelText("Access code")).toBeNull();
 });

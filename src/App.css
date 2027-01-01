@@ -602,3 +602,82 @@ button.ant-btn-dangerous {
   color: var(--cyan);
   opacity: 0.8;
 }
+
+/* ── Access code dialog ──────────────────────────────────────────── */
+.access-gate .ant-modal-content,
+.access-gate .ant-modal-header {
+  background: #120e20;
+  color: var(--text);
+}
+
+.access-gate .ant-modal-content {
+  border: 1px solid var(--border-strong);
+}
+
+.access-gate .ant-modal-title {
+  color: var(--text);
+}
+
+.access-gate .ant-input-affix-wrapper input {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.access-gate .ant-input-password-icon {
+  color: var(--text-muted) !important;
+}
+
+.access-gate .ant-alert {
+  background: rgba(248, 113, 113, 0.1);
+  border-color: rgba(248, 113, 113, 0.4);
+}
+
+.access-gate .ant-alert-message {
+  color: var(--text);
+}
+
+/* ── Phones ──────────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .status-bar {
+    padding: 10px 18px;
+  }
+
+  .status-detail,
+  .tech-chip:nth-child(n + 3):not(.violet),
+  .signature {
+    display: none;
+  }
+
+  .app-header {
+    padding: 32px 20px 24px !important;
+  }
+
+  .app-header h1.ant-typography {
+    font-size: 46px !important;
+  }
+
+  .app-content {
+    padding: 20px 12px 130px !important;
+  }
+
+  .main-panel {
+    width: 100%;
+    padding: 12px !important;
+  }
+
+  .panel-section {
+    padding: 16px !important;
+  }
+
+  .chat-dock {
+    width: calc(100% - 20px) !important;
+    bottom: 12px !important;
+    padding: 12px !important;
+  }
+
+  /* Smaller text makes iPhones zoom in when the field is tapped. */
+  input {
+    font-size: 16px !important;
+  }
+}

@@ -6,11 +6,9 @@ import SpeechRecognition, {
   useSpeechRecognition,
 } from "react-speech-recognition";
 import Speech from "speak-tts";
-import { getSessionId } from "../utils/session";
+import { API_URL, apiHeaders } from "../utils/api";
 
 const { Search } = Input;
-
-const DOMAIN = "http://localhost:5001";
 
 const searchContainer = {
   display: "flex",
@@ -18,9 +16,14 @@ const searchContainer = {
 };
 
 const ChatComponent = (props) => {
-  const { handleResp, isLoading, setIsLoading, isUploading } = props;
+  const { handleResp, isLoading, setIsLoading, isUploading, suggestion } = props;
   // Define a state variable to keep track of the search value
   const [searchValue, setSearchValue] = useState("");
+
+  // Fill in the sample document's question, ready to send.
+  useEffect(() => {
+    if (suggestion) setSearchValue(suggestion.text);
+  }, [suggestion]);
 
   const [isChatModeOn, setIsChatModeOn] = useState(false);
   // Same value as isChatModeOn, for callbacks that finish later (an answer
@@ -147,13 +150,11 @@ const ChatComponent = (props) => {
     setIsLoading(true);
 
     try {
-      const response = await axios.get(`${DOMAIN}/chat`, {
+      const response = await axios.get(`${API_URL}/chat`, {
         params: {
           question,
         },
-        headers: {
-          "X-Session-Id": getSessionId(),
-        },
+        headers: apiHeaders(),
       });
       handleResp(question, response.data);
       if (voiceOn.current) {

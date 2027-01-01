@@ -1,0 +1,10 @@
+# Files that stay out of Cloud Build uploads.
+.git
+.github
+.env
+server/.env
+node_modules
+server/node_modules
+server/uploads
+server/eval
+build

@@ -1,0 +1,14 @@
+# Only what the image needs.
+*
+!package.json
+!package-lock.json
+!public
+!src
+!server
+server/node_modules
+server/uploads
+server/eval
+server/test-helpers
+server/.env
+**/*.test.js
+**/.DS_Store

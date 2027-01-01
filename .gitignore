@@ -36,3 +36,4 @@ server/uploads/
 
 # pdf test files
 *.pdf
+!server/samples/*.pdf

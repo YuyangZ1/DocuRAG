@@ -7,6 +7,7 @@ import { CachedEmbeddings } from "./cached-embeddings.js";
 import { CHAT_MODEL } from "./models.js";
 import { BM25Index } from "./bm25.js";
 import { retrieve } from "./hybrid-retrieval.js";
+import { limit } from "./limits.js";
 import {
   DOCUMENT_ANSWER_TIMEOUT_MS,
   EMBEDDING_MAX_RETRIES,
@@ -68,6 +69,10 @@ export const buildDocIndex = async (filePath) => {
     throw new UnreadablePdfError(
       "No text found in this PDF. It may be a scan or contain only images.",
     );
+  }
+
+  if (splitDocs.length > limit("MAX_PASSAGES")) {
+    throw new UnreadablePdfError("This PDF is too long for the demo. Please try a shorter one.");
   }
 
   // chunkId lets vector results and BM25 results refer to the same chunk.

@@ -55,7 +55,7 @@ Answer quality was measured with `gpt-5`. Full method: [`server/eval/RESULTS.md`
 
 | Check | What is verified |
 |---|---|
-| **80 automated tests** | Run on every push, covering the server and the interface |
+| **98 automated tests** | Run on every push, covering the server and the interface |
 | **Continuity tests** | Interruptions to Redis, OpenAI and web search are simulated to confirm users still get a clear response |
 | **Source accuracy** | Page numbers are traced from the PDF to the final answer |
 | **Input handling** | Empty questions, scanned PDFs and wrong file types get a clear message |
@@ -122,6 +122,7 @@ You need Node.js 20+, Redis, and API keys for [OpenAI](https://platform.openai.c
 | AI and search | OpenAI (`gpt-6.1-terra`, `text-embedding-3-small`), SerpAPI |
 | Cache | Redis |
 | Tests | Vitest, Jest, GitHub Actions |
+| Hosting | Docker, Google Cloud Run |
 
 ## Roadmap
 

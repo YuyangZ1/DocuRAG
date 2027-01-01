@@ -11,7 +11,7 @@ DocuRAG includes a repeatable test suite for answer quality, retrieval and speed
 | Repeat document indexing | **4.9× faster** (924 → 189 ms) |
 | Embedding time on repeat uploads | **94% less** (784 → 46 ms) |
 | Cache hit rate after the first question | **100%** (212 of 212 passages) |
-| Automated tests | **80**, all passing |
+| Automated tests | **98**, all passing |
 
 Answer quality was measured with `gpt-5`.
 

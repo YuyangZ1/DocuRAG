@@ -3,18 +3,29 @@
 
 import express from "express";
 import cors from "cors"; // Lets the frontend (another port) call this API
-import multer from "multer"; // Import multer
+import multer from "multer";
 import crypto from "crypto";
+import { existsSync } from "fs";
 import { mkdir, unlink } from "fs/promises";
+import { fileURLToPath } from "url";
+import { requireAccess } from "./access.js";
 import { buildDocIndex, answerFromIndex, UnreadablePdfError } from "./chat.js";
 import chatMCP from "./chat-mcp.js";
 import { hybridRank } from "./hybrid-ranker.js";
 import { answerQuestion } from "./answer-question.js";
+import { limit, takeQuestion } from "./limits.js";
+import { getIndex, saveIndex } from "./sessions.js";
+
+const SAMPLE_PDF = fileURLToPath(new URL("./samples/data-breach-policy.pdf", import.meta.url));
+const INTERFACE_DIR = fileURLToPath(new URL("../build", import.meta.url));
+const MAX_QUESTION_LENGTH = 1000;
 
 export const app = express();
+app.disable("x-powered-by");
+// Behind a hosting proxy, req.ip is the address that proxy saw.
+app.set("trust proxy", 1);
 app.use(cors());
 
-// Configure multer
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
     // Create the folder on first use, so a fresh install works right away.
@@ -26,67 +37,102 @@ const storage = multer.diskStorage({
     cb(null, `${crypto.randomUUID()}.pdf`);
   },
 });
-const upload = multer({ storage: storage });
 
-// Per-session document state: { filePath, index } where index is
-// { vectorStore, bm25, chunks } from buildDocIndex(). Keyed by the
-// X-Session-Id header the frontend generates once per browser (see
-// src/utils/session.js). The index is built once at upload time, so
-// each question only needs to embed the query and search — not re-parse,
-// re-chunk and re-index the whole PDF.
-const sessionDocs = new Map();
-
-function getSessionId(req) {
-  return req.headers["x-session-id"];
+function receivePdf(req, res, next) {
+  const maxMb = limit("MAX_UPLOAD_MB");
+  const upload = multer({ storage, limits: { fileSize: maxMb * 1024 * 1024 } });
+  upload.single("file")(req, res, (err) => {
+    if (err?.code === "LIMIT_FILE_SIZE") {
+      return res.status(413).send({ error: `Please choose a PDF smaller than ${maxMb} MB.` });
+    }
+    next(err);
+  });
 }
 
-app.post("/upload", upload.single("file"), async (req, res) => {
-  const sessionId = getSessionId(req);
-  if (!sessionId) {
+function requireSession(req, res, next) {
+  if (!req.get("X-Session-Id")) {
     return res.status(400).send({ error: "Missing X-Session-Id header." });
   }
+  next();
+}
 
+// Details stay in the server log on a hosted copy; locally they help setup.
+function sendServerError(res, err) {
+  const error =
+    process.env.NODE_ENV === "production"
+      ? "The service is busy right now. Please try again in a moment."
+      : err.message;
+  res.status(500).send({ error });
+}
+
+// Lets the page find out whether it needs to ask for an access code.
+app.get("/access", requireAccess, (req, res) => res.send({ ok: true }));
+
+// The index is built once at upload time, so each question only needs to embed
+// the query and search, not re-parse, re-chunk and re-index the whole PDF.
+app.post("/upload", requireAccess, requireSession, receivePdf, async (req, res) => {
   if (!req.file) {
     return res.status(400).send({ error: "No file received. Please choose a PDF." });
   }
 
-  // Use multer to handle file upload
-  const filePath = req.file.path; // The path where the file is saved
   try {
-    const index = await buildDocIndex(filePath);
-
-    // Replacing this session's document: drop the old file from disk too.
-    const previous = sessionDocs.get(sessionId);
-    sessionDocs.set(sessionId, { filePath, index });
-    if (previous) {
-      unlink(previous.filePath).catch(() => {});
-    }
-
-    res.send(req.file.originalname + " upload successfully.");
+    saveIndex(req.get("X-Session-Id"), await buildDocIndex(req.file.path));
+    res.type("text").send(req.file.originalname + " upload successfully.");
   } catch (err) {
     console.error("[/upload] error:", err);
-    unlink(filePath).catch(() => {});
     // UnreadablePdfError is a problem with the file, anything else is ours.
-    const status = err instanceof UnreadablePdfError ? 422 : 500;
-    res.status(status).send({ error: err.message });
+    if (err instanceof UnreadablePdfError) {
+      res.status(422).send({ error: err.message });
+    } else {
+      sendServerError(res, err);
+    }
+  } finally {
+    // Questions use the index, so the file itself is not kept.
+    unlink(req.file.path).catch(() => {});
   }
 });
 
-app.get("/chat", async (req, res) => {
+// Every visitor shares one index of the sample document, built on first use.
+let sampleIndex = null;
+
+app.post("/sample", requireAccess, requireSession, async (req, res) => {
+  try {
+    sampleIndex ??= buildDocIndex(SAMPLE_PDF);
+    saveIndex(req.get("X-Session-Id"), await sampleIndex);
+    res.send({ ok: true });
+  } catch (err) {
+    sampleIndex = null; // try again on the next request
+    console.error("[/sample] error:", err);
+    sendServerError(res, err);
+  }
+});
+
+app.get("/chat", requireAccess, async (req, res) => {
   try {
     const question = String(req.query.question ?? "").trim();
     if (!question) {
       return res.status(400).send({ error: "Please enter a question." });
     }
-    const sessionId = getSessionId(req);
+    if (question.length > MAX_QUESTION_LENGTH) {
+      return res.status(400).send({
+        error: `Please keep the question under ${MAX_QUESTION_LENGTH} characters.`,
+      });
+    }
+    const sessionId = req.get("X-Session-Id");
     if (!sessionId) {
       return res.status(400).send({ error: "Missing X-Session-Id header." });
     }
 
-    const doc = sessionDocs.get(sessionId);
-    if (!doc) {
+    const index = getIndex(sessionId);
+    if (!index) {
       return res.status(400).send({
         error: "No document uploaded yet for this session. Please upload a PDF first.",
+      });
+    }
+
+    if (!takeQuestion()) {
+      return res.status(429).send({
+        error: "Today's demo questions have all been used. Please come back tomorrow.",
       });
     }
 
@@ -94,7 +140,7 @@ app.get("/chat", async (req, res) => {
     // (see server/hybrid-ranker.js). If web search or fusion fails, the
     // document answer is returned on its own — see answer-question.js.
     const answer = await answerQuestion(question, {
-      rag: (q) => answerFromIndex(doc.index, q),
+      rag: (q) => answerFromIndex(index, q),
       web: chatMCP,
       fuse: hybridRank,
     });
@@ -102,6 +148,11 @@ app.get("/chat", async (req, res) => {
     res.send(answer);
   } catch (err) {
     console.error("[/chat] error:", err);
-    res.status(500).send({ error: err.message });
+    sendServerError(res, err);
   }
 });
+
+// After `npm run build`, this server also serves the interface.
+if (existsSync(INTERFACE_DIR)) {
+  app.use(express.static(INTERFACE_DIR));
+}
