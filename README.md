@@ -8,10 +8,10 @@
 
 - **Checkable:** every answer lists the PDF pages, original passages and web links it drew on
 - **Complete:** combines your document with live web search in one answer
-- **Dependable:** if web search is unavailable, you still get the answer from your document
+- **Dependable:** your document is answered on its own, independently of web search
 - **Fast to reopen:** uploading the same file again is processed 4.9× faster
 
-[Quick start](#quick-start) · [Results](#results) · [Design notes](docs/DESIGN.md)
+[Quick start](#quick-start) · [Results](#results) · [How it works in detail](docs/DESIGN.md)
 
 <p align="center">
   <img src="assets/demo.png" width="900" alt="DocuRAG: upload a PDF and ask questions about it"/>
@@ -47,7 +47,7 @@ Answer quality was measured with `gpt-5`. Full method: [`server/eval/RESULTS.md`
 | Check | What is verified |
 |---|---|
 | **78 automated tests** | Cover the server and the interface |
-| **Outage tests** | Redis, OpenAI and web search are each made unavailable; the app must fall back or explain why |
+| **Continuity tests** | Interruptions to Redis, OpenAI and web search are simulated to confirm users still get a clear response |
 | **Source accuracy** | Page numbers are traced from the PDF to the final answer |
 | **Input handling** | Empty questions, scanned PDFs and wrong file types get a clear message |
 | **Clean install** | Installed, tested and built from a fresh copy of the repository |
@@ -64,7 +64,7 @@ Answer quality was measured with `gpt-5`. Full method: [`server/eval/RESULTS.md`
 
 - **Two searches, one ranking.** Reciprocal Rank Fusion merges by position, so the two scoring scales never need to match.
 - **Content-based cache.** Embeddings are keyed by text, so a renamed file is still recognised.
-- **Time limits everywhere.** No external service can keep a request waiting forever.
+- **Time limits everywhere.** Every external call has a set limit, which keeps waiting time under control.
 - **Replaceable web search.** Search runs behind the Model Context Protocol (MCP), separate from the chat code.
 
 ## Quick start
@@ -118,7 +118,7 @@ You need Node.js 20+, Redis, and API keys for [OpenAI](https://platform.openai.c
 
 - [x] Hybrid retrieval
 - [x] PDF page and web sources under every answer
-- [x] Time limits and fallbacks for every external service
+- [x] Time limits for every external service
 - [x] Repeatable evaluation of answers, retrieval and speed
 - [ ] Questions across multiple documents
 - [ ] Streaming answers

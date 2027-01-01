@@ -1,112 +1,62 @@
-# DocuRAG Design Notes
+# How DocuRAG Works
 
-The detail behind the [README](../README.md): how a request flows, where the code lives, and why it is built this way. Measurements are in [`RESULTS.md`](../server/eval/RESULTS.md).
+DocuRAG is built around one idea: **an answer is only useful if you can check it.** This page shows how a question becomes an answer with its sources attached.
 
-## System Architecture
-
-```
-                      ┌───────────────────────────┐
-   User uploads PDF ─▶│ POST /upload              │
-                      │ multer → uploads/<uuid>   │
-                      │ build index once:         │
-                      │   vector store + BM25     │
-                      │ (kept per session)        │
-                      └───────────────────────────┘
-
-                      ┌──────────────────────┐
-   User asks Q     ──▶│ GET /chat            │
-                      └──────────┬───────────┘
-                                 │
-                ┌────────────────┴─────────────────┐
-                │  Promise.allSettled in parallel   │
-                ▼                                   ▼
-   ┌──── RAG path (chat.js) ─────┐    ┌─── MCP path (chat-mcp.js) ──┐
-   │  session's index            │    │  StdioClientTransport →     │
-   │   (PDFLoader → chunks →     │    │  mcp-server.js              │
-   │    CachedEmbeddings/Redis   │    │    └─ SerpAPI (Google)      │
-   │    + BM25, built at upload) │    │       title/snippet/link    │
-   │  vector top-10 ─┐           │    │  GPT answers the question   │
-   │  BM25 top-10  ──┴─ RRF      │    │  from the results           │
-   │         → top-4 chunks      │    │                             │
-   │  GPT answers + confidence   │    │                             │
-   └─────────────────────────────┘    └─────────────────────────────┘
-                │                                   │
-                └────────────────┬──────────────────┘
-                                 ▼
-                  ┌──── Answer Fusion ────────┐
-                  │  Confidence ≥ 0.75 →      │
-                  │    document_primary       │
-                  │  0.55–0.75 → balanced     │
-                  │  < 0.55 → web_primary     │
-                  │  LLM fuses both answers   │
-                  │  (web/fusion failure →    │
-                  │   document_only answer)   │
-                  └───────────────────────────┘
-                                 ▼
-                       Final Answer + sources
-```
-
-## Design Decisions
-
-**Chunking** — `RecursiveCharacterTextSplitter` with `chunkSize: 500` and `chunkOverlap: 0` by default (overridable via `RAG_CHUNK_SIZE` / `RAG_CHUNK_OVERLAP` for experiments). The recursive splitter prefers natural boundaries (paragraph → sentence → word) over raw character splits. Chunk settings can be compared with `eval/run-chunking-sweep.js`.
-
-**Embedding cache** — Cache key is `embed:<model>:<sha256(chunk_content)>` with a 7-day TTL. Content-based hashing means caches survive re-uploads, filename changes, and even cross-document chunk reuse; including the model means switching embedding models can't serve stale vectors. Lookups are pipelined (`mGet` / `multi`) to minimize round trips. Redis failures at any step degrade gracefully: can't connect → embed directly; lookup fails → treat everything as a miss; write-back fails → skip caching. Caching is a speedup, not a hard dependency.
-
-**Document index** — A `MemoryVectorStore` and a BM25 index over the same chunks, both built once when a PDF is uploaded and kept per session, so a question only embeds the query and searches. For production scale (>10k chunks), swap in `pgvector`, Pinecone, or a search engine with native hybrid search.
-
-**Hybrid retrieval** — Vector search matches meaning but can miss exact tokens such as names, numbers and acronyms; BM25 matches those literally. Each retriever nominates its top 10 chunks, and Reciprocal Rank Fusion (k = 60) merges the two lists by rank rather than raw score, since cosine similarity (0–1) and BM25 (unbounded) aren't on comparable scales. The top 4 fused chunks go to the chat model. BM25 uses standard parameters (k1 = 1.2, b = 0.75) and the standard NLTK English stopword list, so common filler words do not affect the scores. RAG confidence is the mean vector similarity of the chosen chunks. Each returned source reports its `vectorRank` and `bm25Rank`.
-
-**Uploads** — Saved as `<uuid>.pdf` so two users uploading files with the same name can't overwrite each other.
-
-**Answer fusion** (`hybrid-ranker.js`) — Separate from hybrid retrieval: this step combines the final document *answer* with the web *answer*. Three tiers (document_primary / balanced / web_primary) based on RAG confidence. The thresholds (0.75 / 0.55) are constants that can be tuned per document set. LLM-based fusion produces a coherent final answer instead of brittle hard-picking.
-
-**Sources** — `/chat` returns the four retrieved passages with their PDF page (`sources`) and the web results with title and link (`webSources`), and the UI lists them under each answer. Web results keep the `[n]` numbering the model sees, so its citations can be matched to a link. The page is the position in the PDF file. The list shows every passage and result given to the model.
-
-**Timeouts** (`timeouts.js`) — Every external call has an upper bound: Redis connect 2 s, embeddings 15 s per attempt with one retry, web search 10 s, document answer 60 s, web answer and fusion 30 s each. GPT limits cover the total time including retries. A stalled web search or fusion falls back to the document answer; a stalled document answer returns an error that the UI shows.
-
-**MCP for web search** — Wrapping SerpAPI as an MCP tool decouples the search backend from the chat orchestrator. The search provider can be replaced inside `mcp-server.js` alone.
-
-**Parallel execution** — The RAG and web paths run concurrently with `Promise.allSettled`, so the wait is the slower of the two rather than their sum. If web search or the fusion step fails, the document answer is returned on its own (`strategy: "document_only"`) instead of failing the request. The web path sends the chat model the user's question plus only the title/snippet/link of each result, not SerpAPI's raw JSON.
-
-## Project Structure
+## From question to answer
 
 ```
-DocuRAG/
-├── public/                 # React static assets
-├── src/
-│   ├── components/
-│   │   ├── ChatComponent.js   # Chat input + voice modes
-│   │   ├── PdfUploader.js     # Drag-and-drop PDF upload
-│   │   └── RenderQA.js        # Final answer + collapsible sources and candidates
-│   ├── App.js
-│   ├── App.css
-│   └── index.css
-├── server/
-│   ├── server.js              # Starts the server
-│   ├── app.js                 # Express routes, upload + per-session document index
-│   ├── answer-question.js     # Parallel RAG + web, fusion, document-only fallback
-│   ├── chat.js                # RAG pipeline (load, chunk, index, retrieve, answer)
-│   ├── hybrid-retrieval.js    # Vector + BM25 candidates → RRF → top-k chunks
-│   ├── bm25.js                # In-memory BM25 keyword index
-│   ├── rrf.js                 # Reciprocal Rank Fusion
-│   ├── models.js              # Chat model name, set in one place
-│   ├── timeouts.js            # Time limits for every external call
-│   ├── cached-embeddings.js   # Redis-backed OpenAIEmbeddings subclass
-│   ├── hybrid-ranker.js       # Confidence-based answer fusion (document vs. web)
-│   ├── chat-mcp.js            # MCP client (consumes search_web tool)
-│   ├── mcp-server.js          # MCP server (wraps SerpAPI)
-│   ├── search-results.js      # Trims SerpAPI output to title/snippet/link
-│   ├── eval/                  # Eval harness, chunking sweep, retrieval A/B, results
-│   └── package.json
-├── docs/
-│   └── DESIGN.md              # This file
-├── package.json
-└── README.md
+ 1. UPLOAD      PDF ─▶ passages with page numbers ─▶ vector index + keyword index
+
+ 2. SEARCH      Document: meaning + exact terms ─▶ 4 best passages
+                Web:      live Google results                          (at the same time)
+
+ 3. ANSWER      One answer from the document, one from the web
+
+ 4. COMBINE     The closer the document matches, the more it leads
+
+ 5. SHOW        Final answer + PDF pages + original passages + web links
 ```
 
-## Roadmap
+## What makes it dependable
 
-- Multi-document support
-- Streaming responses
-- Reranking on top of hybrid retrieval
-- Managed vector store (pgvector / Pinecone) for large collections
+| Design choice | What it gives you |
+|---|---|
+| **Sources travel with the answer** | Page numbers are attached when the PDF is read and stay with each passage all the way to the screen |
+| **Two ways of searching** | Vector search understands meaning; BM25 matches exact names, numbers and acronyms |
+| **Fair ranking** | Reciprocal Rank Fusion combines both searches by position, so each has an equal say |
+| **Document and web in parallel** | Live web information is added without waiting for one search to finish before the next |
+| **Independent document answer** | Your document is answered on its own, separately from web search, and you can view both answers |
+| **Time limits on every service** | Each external call has a set limit, which keeps waiting time under control |
+| **Separate sessions** | Each browser has its own session, and every upload gets a unique file name |
+
+## What makes it fast
+
+Passages are indexed once at upload, so each question goes straight to searching. Embeddings are cached in Redis by content, for 7 days, so the same text is reused on the next upload, even in a renamed file.
+
+| | First upload | Repeat upload |
+|---|---|---|
+| Embedding step | 784 ms | **46 ms** |
+| Total indexing | 924 ms | **189 ms** |
+
+Mean of 10 paired runs. More measurements: [Evaluation](../server/eval/RESULTS.md).
+
+## Built to be extended
+
+| To change | Edit |
+|---|---|
+| Chat model | One line in `server/models.js` |
+| Web search provider | `server/mcp-server.js`, a separate Model Context Protocol (MCP) service |
+| Time limits | `server/timeouts.js` |
+| Passage size | Two environment settings, no code |
+
+## Code map
+
+| Part | Files |
+|---|---|
+| Interface | `src/components/`: upload, chat and voice, answers with sources |
+| API | `server/app.js`, `server/answer-question.js` |
+| Document search | `server/chat.js`, `server/hybrid-retrieval.js`, `server/bm25.js`, `server/rrf.js` |
+| Web search | `server/chat-mcp.js`, `server/mcp-server.js` |
+| Combining answers | `server/hybrid-ranker.js` |
+| Cache | `server/cached-embeddings.js` |
+| Tests and evaluation | `server/*.test.js`, `src/**/*.test.js`, `server/eval/` |
