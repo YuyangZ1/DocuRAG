@@ -44,11 +44,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: docker build -t docurag .
-      - name: Check the page and the access code
+      - name: Check the page and the API
         run: |
-          docker run -d --name app -p 8080:8080 -e ACCESS_CODE=ci-code docurag
+          docker run -d --name app -p 8080:8080 docurag
           curl -s --retry 15 --retry-delay 1 --retry-all-errors --fail localhost:8080/ | grep "<title>DocuRAG"
-          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8080/access)" = 401
-          curl -s --fail -H 'X-Access-Code: ci-code' localhost:8080/access
+          curl -s --fail localhost:8080/access
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8080/chat)" = 400
       - if: failure()
         run: docker logs app

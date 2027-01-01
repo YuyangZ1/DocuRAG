@@ -7,13 +7,31 @@ export const limit = (name) => {
   return value > 0 ? value : Infinity;
 };
 
-const counter = { day: "", used: 0 };
+const MESSAGES = {
+  visitor: "You have reached today's demo limit. Please come back tomorrow.",
+  all: "Today's demo limit has been reached. Please come back tomorrow.",
+};
 
-// Counts one question against DAILY_QUESTIONS. False when today's are used up.
-export function takeQuestion(now = new Date()) {
+let today = "";
+const used = new Map();
+
+// Counts one use of `kind` ("QUESTIONS" or "UPLOADS") against the daily limits
+// DAILY_<kind>_PER_VISITOR and DAILY_<kind>. Returns a message for the visitor
+// when a limit is reached, otherwise null.
+export function countUse(kind, visitor, now = new Date()) {
   const day = now.toISOString().slice(0, 10);
-  if (counter.day !== day) Object.assign(counter, { day, used: 0 });
-  if (counter.used >= limit("DAILY_QUESTIONS")) return false;
-  counter.used += 1;
-  return true;
+  if (day !== today) {
+    today = day;
+    used.clear();
+  }
+
+  const visitorKey = `${kind} ${visitor}`;
+  const byVisitor = used.get(visitorKey) ?? 0;
+  const byAll = used.get(kind) ?? 0;
+  if (byVisitor >= limit(`DAILY_${kind}_PER_VISITOR`)) return MESSAGES.visitor;
+  if (byAll >= limit(`DAILY_${kind}`)) return MESSAGES.all;
+
+  used.set(visitorKey, byVisitor + 1);
+  used.set(kind, byAll + 1);
+  return null;
 }

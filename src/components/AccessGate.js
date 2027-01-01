@@ -3,8 +3,8 @@ import axios from "axios";
 import { Alert, Button, Input, Modal } from "antd";
 import { API_URL, apiHeaders, saveAccessCode } from "../utils/api";
 
-// Asks for the access code when the server requires one. Without one, as in
-// local use, nothing is shown.
+// Asks for the access code when the server requires one. Without one,
+// nothing is shown.
 const AccessGate = () => {
   const [locked, setLocked] = useState(false);
   const [code, setCode] = useState("");

@@ -12,7 +12,7 @@
 - **Dependable:** your document is answered on its own, independently of web search
 - **Fast to reopen:** uploading the same file again is processed 4.9× faster
 
-[Quick start](#quick-start) · [Results](#results) · [How it works in detail](docs/DESIGN.md)
+**[Live demo](https://docurag-dj3yg5km5q-uc.a.run.app)** · [Quick start](#quick-start) · [Results](#results) · [How it works in detail](docs/DESIGN.md)
 
 <p align="center">
   <img src="assets/demo.png" width="900" alt="DocuRAG answers with the company's 24-hour deadline from PDF page 3 and the 72-hour GDPR rule from the web"/>
@@ -55,7 +55,7 @@ Answer quality was measured with `gpt-5`. Full method: [`server/eval/RESULTS.md`
 
 | Check | What is verified |
 |---|---|
-| **98 automated tests** | Run on every push, covering the server and the interface |
+| **100 automated tests** | Run on every push, covering the server and the interface |
 | **Continuity tests** | Interruptions to Redis, OpenAI and web search are simulated to confirm users still get a clear response |
 | **Source accuracy** | Page numbers are traced from the PDF to the final answer |
 | **Input handling** | Empty questions, scanned PDFs and wrong file types get a clear message |

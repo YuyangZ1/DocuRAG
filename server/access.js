@@ -1,6 +1,6 @@
 // access.js
-// Optional access code for a hosted copy. With ACCESS_CODE unset, as in local
-// use, every request is allowed.
+// Optional access code, for a hosted copy that should stay private. With
+// ACCESS_CODE unset, every request is allowed.
 
 import crypto from "crypto";
 

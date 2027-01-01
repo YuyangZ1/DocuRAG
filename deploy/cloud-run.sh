@@ -22,7 +22,7 @@ gcloud services enable run.googleapis.com cloudbuild.googleapis.com \
   artifactregistry.googleapis.com secretmanager.googleapis.com compute.googleapis.com
 
 # The build runs as the default compute account. The app runs as its own
-# account, which can read its three secrets and nothing else.
+# account, which can read its two secrets and nothing else.
 NUMBER=$(gcloud projects describe "$PROJECT" --format='value(projectNumber)')
 gcloud projects add-iam-policy-binding "$PROJECT" --condition=None --quiet >/dev/null \
   --member="serviceAccount:$NUMBER-compute@developer.gserviceaccount.com" \
@@ -51,14 +51,13 @@ save_secret() {
 }
 save_secret docurag-openai-key "OpenAI API key"
 save_secret docurag-serpapi-key "SerpAPI key"
-save_secret docurag-access-code "Choose an access code for visitors"
 
 # One instance at most: documents are held in its memory, and it caps cost.
 gcloud run deploy "$SERVICE" --source . --region "$REGION" --quiet \
   --service-account "$RUNNER" \
   --allow-unauthenticated \
   --min-instances 0 --max-instances 1 --memory 1Gi --cpu 1 --timeout 120 \
-  --set-secrets "OPENAI_API_KEY=docurag-openai-key:latest,SERPAPI_KEY=docurag-serpapi-key:latest,ACCESS_CODE=docurag-access-code:latest"
+  --set-secrets "OPENAI_API_KEY=docurag-openai-key:latest,SERPAPI_KEY=docurag-serpapi-key:latest"
 
 echo
 echo "Ready: $(gcloud run services describe "$SERVICE" --region "$REGION" --format='value(status.url)')"

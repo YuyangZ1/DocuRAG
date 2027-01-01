@@ -141,10 +141,30 @@ describe("hosted copy", () => {
 
   it("starts a new count each day", async () => {
     vi.stubEnv("DAILY_QUESTIONS", "1");
-    const { takeQuestion } = await import("./limits.js");
-    expect(takeQuestion(new Date("2027-01-01T10:00:00Z"))).toBe(true);
-    expect(takeQuestion(new Date("2027-01-01T11:00:00Z"))).toBe(false);
-    expect(takeQuestion(new Date("2027-01-02T00:00:01Z"))).toBe(true);
+    const { countUse } = await import("./limits.js");
+    expect(countUse("QUESTIONS", "ip", new Date("2027-01-01T10:00:00Z"))).toBeNull();
+    expect(countUse("QUESTIONS", "ip", new Date("2027-01-01T11:00:00Z"))).toMatch(/tomorrow/);
+    expect(countUse("QUESTIONS", "ip", new Date("2027-01-02T00:00:01Z"))).toBeNull();
+  });
+
+  it("limits each visitor separately, by the address the proxy reports", async () => {
+    vi.stubEnv("DAILY_QUESTIONS_PER_VISITOR", "1");
+    await call("/sample", { method: "POST" });
+    const ask = (from) =>
+      fetch(`${url}/chat?question=hi`, {
+        headers: { "X-Access-Code": "secret", "X-Session-Id": "s1", "X-Forwarded-For": from },
+      });
+    expect((await ask("1.1.1.1")).status).toBe(200);
+    expect((await ask("1.1.1.1")).status).toBe(429);
+    expect((await ask("9.9.9.9, 1.1.1.1")).status).toBe(429); // a made-up address changes nothing
+    expect((await ask("2.2.2.2")).status).toBe(200);
+  });
+
+  it("limits uploads per day, before paying for embeddings", async () => {
+    vi.stubEnv("DAILY_UPLOADS", "1");
+    expect((await upload(makePdf(["Page one."]))).status).toBe(200);
+    expect((await upload(makePdf(["Page two."]), { session: "s2" })).status).toBe(429);
+    expect(embed).toHaveBeenCalledTimes(1);
   });
 
   it("rejects large and very long PDFs, and keeps no uploaded files", async () => {

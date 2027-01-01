@@ -1,11 +1,12 @@
 import dotenv from "dotenv"; // Loads API keys from server/.env
 import { app } from "./app.js";
+import { limit } from "./limits.js";
 
 dotenv.config();
 
-// A public copy spends real API credit, so it must not start unprotected.
-if (process.env.NODE_ENV === "production" && !process.env.ACCESS_CODE) {
-  console.error("Set ACCESS_CODE before running in production.");
+// A public copy spends real API credit, so it must not start without a limit.
+if (process.env.NODE_ENV === "production" && limit("DAILY_QUESTIONS") === Infinity) {
+  console.error("Set DAILY_QUESTIONS before running in production.");
   process.exit(1);
 }
 

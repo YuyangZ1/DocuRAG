@@ -13,7 +13,7 @@ import { buildDocIndex, answerFromIndex, UnreadablePdfError } from "./chat.js";
 import chatMCP from "./chat-mcp.js";
 import { hybridRank } from "./hybrid-ranker.js";
 import { answerQuestion } from "./answer-question.js";
-import { limit, takeQuestion } from "./limits.js";
+import { countUse, limit } from "./limits.js";
 import { getIndex, saveIndex } from "./sessions.js";
 
 const SAMPLE_PDF = fileURLToPath(new URL("./samples/data-breach-policy.pdf", import.meta.url));
@@ -39,6 +39,9 @@ const storage = multer.diskStorage({
 });
 
 function receivePdf(req, res, next) {
+  const refusal = countUse("UPLOADS", req.ip);
+  if (refusal) return res.status(429).send({ error: refusal });
+
   const maxMb = limit("MAX_UPLOAD_MB");
   const upload = multer({ storage, limits: { fileSize: maxMb * 1024 * 1024 } });
   upload.single("file")(req, res, (err) => {
@@ -130,10 +133,9 @@ app.get("/chat", requireAccess, async (req, res) => {
       });
     }
 
-    if (!takeQuestion()) {
-      return res.status(429).send({
-        error: "Today's demo questions have all been used. Please come back tomorrow.",
-      });
+    const refusal = countUse("QUESTIONS", req.ip);
+    if (refusal) {
+      return res.status(429).send({ error: refusal });
     }
 
     // RAG and web search run in parallel, then get fused by the hybrid ranker
