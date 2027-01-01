@@ -46,6 +46,7 @@ const renderQAStyle = {
 const App = () => {
   const [conversation, setConversation] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
   const { Header, Content } = Layout;
   const { Title, Text } = Typography;
 
@@ -87,7 +88,7 @@ const App = () => {
         <div className="main-panel">
           <div style={sectionBlockStyle}>
             <div className="section-title">DOC · upload</div>
-            <PdfUploader />
+            <PdfUploader isUploading={isUploading} setIsUploading={setIsUploading} />
           </div>
 
           <div style={renderQAStyle}>
@@ -103,6 +104,7 @@ const App = () => {
           handleResp={handleResp}
           isLoading={isLoading}
           setIsLoading={setIsLoading}
+          isUploading={isUploading}
         />
       </div>
 

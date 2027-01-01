@@ -35,6 +35,9 @@ export const createTextSplitter = () => {
   });
 };
 
+// The uploaded file itself is the problem, so the message is meant for the user.
+export class UnreadablePdfError extends Error {}
+
 // Load, chunk and index a PDF: an in-memory vector store (embeddings) plus a
 // BM25 keyword index over the same chunks. The server calls this once per
 // upload and reuses the index for every question in that session, so the PDF
@@ -45,12 +48,28 @@ export const buildDocIndex = async (filePath) => {
   // step 1:
   const loader = new PDFLoader(filePath);
 
-  const data = await loader.load();
+  let data;
+  try {
+    data = await loader.load();
+  } catch (err) {
+    throw new UnreadablePdfError(
+      "Could not read this file as a PDF. It may be damaged, password-protected or another file type.",
+      { cause: err },
+    );
+  }
 
   // step 2:
   const textSplitter = createTextSplitter();
 
   const splitDocs = await textSplitter.splitDocuments(data);
+  // Scanned PDFs load fine but contain only images. Without this check they
+  // upload "successfully" and every answer comes from the web.
+  if (!splitDocs.some((doc) => /[\p{L}\p{N}]/u.test(doc.pageContent))) {
+    throw new UnreadablePdfError(
+      "No text found in this PDF. It may be a scan or contain only images.",
+    );
+  }
+
   // chunkId lets vector results and BM25 results refer to the same chunk.
   splitDocs.forEach((doc, i) => {
     doc.metadata = { ...doc.metadata, chunkId: i };

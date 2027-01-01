@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import axios from "axios";
 import { Button, Input } from "antd";
 import { AudioOutlined } from "@ant-design/icons";
@@ -18,11 +18,14 @@ const searchContainer = {
 };
 
 const ChatComponent = (props) => {
-  const { handleResp, isLoading, setIsLoading } = props;
+  const { handleResp, isLoading, setIsLoading, isUploading } = props;
   // Define a state variable to keep track of the search value
   const [searchValue, setSearchValue] = useState("");
 
   const [isChatModeOn, setIsChatModeOn] = useState(false);
+  // Same value as isChatModeOn, for callbacks that finish later (an answer
+  // arriving, speech ending) and must see whether voice mode is still on.
+  const voiceOn = useRef(false);
   const [isRecording, setIsRecording] = useState(false);
   const [speech, setSpeech] = useState();
 
@@ -56,13 +59,19 @@ const ChatComponent = (props) => {
   }, []);
 
   useEffect(() => {
-    if (!listening && Boolean(transcript)) {
+    if (voiceOn.current && !listening && Boolean(transcript)) {
       (async () => await onSearch(transcript))();
       setIsRecording(false);
     }
   }, [listening, transcript]);
 
   const talk = (what2say) => {
+    // Speech can be unavailable (still loading, or not supported by the
+    // browser). The answer is on screen, so just carry on listening.
+    if (!speech) {
+      userStartConvo();
+      return;
+    }
     speech
       .speak({
         text: what2say,
@@ -98,15 +107,20 @@ const ChatComponent = (props) => {
   };
 
   const userStartConvo = () => {
+    // Never reopen the microphone after the user has turned voice mode off.
+    if (!voiceOn.current) return;
     SpeechRecognition.startListening();
     setIsRecording(true);
     resetTranscript();
   };
 
   const chatModeClickHandler = () => {
-    setIsChatModeOn(!isChatModeOn);
+    voiceOn.current = !voiceOn.current;
+    setIsChatModeOn(voiceOn.current);
     setIsRecording(false);
-    SpeechRecognition.stopListening();
+    // Abort rather than stop: stopping can still deliver what was heard so far.
+    SpeechRecognition.abortListening();
+    if (!voiceOn.current) speech?.cancel();
 
     resetTranscript();
   };
@@ -123,7 +137,11 @@ const ChatComponent = (props) => {
     }
   };
 
-  const onSearch = async (question) => {
+  const onSearch = async (input) => {
+    const question = input.trim();
+    // While a new PDF is being processed the server still has the old one.
+    if (!question || isUploading) return;
+
     // Clear the search input
     setSearchValue("");
     setIsLoading(true);
@@ -138,7 +156,7 @@ const ChatComponent = (props) => {
         },
       });
       handleResp(question, response.data);
-      if (isChatModeOn) {
+      if (voiceOn.current) {
         // Voice mode reads the hybrid-ranked final answer, not a raw candidate.
         talk(response.data?.finalAnswer || response.data?.ragAnswer);
       }
@@ -176,7 +194,10 @@ const ChatComponent = (props) => {
             ›
           </span>
           <Search
-            placeholder="ask DocuRAG anything…"
+            placeholder={
+              isUploading ? "processing your PDF…" : "ask DocuRAG anything…"
+            }
+            disabled={isUploading}
             enterButton="ASK"
             size="large"
             onSearch={onSearch}
@@ -200,6 +221,7 @@ const ChatComponent = (props) => {
           icon={<AudioOutlined />}
           size="large"
           danger={isRecording}
+          disabled={isUploading}
           onClick={recordingClickHandler}
         >
           {isRecording ? "● REC" : "TAP TO TALK"}

@@ -26,11 +26,11 @@ describe("retrievalCoverage", () => {
     expect(result.missingKeywords).toEqual(["pivot"]);
   });
 
-  it("can reproduce the old raw check, which misses double-spaced text", () => {
-    const old = retrievalCoverage(["coined  the  term"], ["coined the term"], {
+  it("can match the text exactly as extracted", () => {
+    const exact = retrievalCoverage(["coined  the  term"], ["coined the term"], {
       normalizeWhitespace: false,
     });
-    expect(old.coverage).toBe(0);
+    expect(exact.coverage).toBe(0);
   });
 
   it("never matches a phrase straddling two separate chunks", () => {

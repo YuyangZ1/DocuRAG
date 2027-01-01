@@ -20,7 +20,7 @@ server.registerTool(
     description:
       "Search the web using SerpAPI. Returns the top organic results as title, snippet and link.",
     inputSchema: {
-      query: z.string().describe("The search query to excute"),
+      query: z.string().describe("The search query to execute"),
       num: z
         .number()
         .optional()

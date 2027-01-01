@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useRef } from "react";
 import axios from "axios"; // Import axios for HTTP requests
 import { InboxOutlined } from "@ant-design/icons";
 import { message, Upload } from "antd";
@@ -8,64 +8,65 @@ const { Dragger } = Upload;
 
 const DOMAIN = "http://localhost:5001";
 
-const uploadToBackend = async (file) => {
+const uploadToBackend = (file) => {
   const formData = new FormData();
   formData.append("file", file);
-  try {
-    const response = await axios.post(`${DOMAIN}/upload`, formData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-        "X-Session-Id": getSessionId(),
-      },
-    });
-    return response;
-  } catch (error) {
-    console.error("Error uploading file: ", error);
-    return null;
-  }
+  return axios.post(`${DOMAIN}/upload`, formData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+      "X-Session-Id": getSessionId(),
+    },
+  });
 };
 
-const attributes = {
-  name: "file",
-  multiple: true,
-  customRequest: async ({ file, onSuccess, onError }) => {
-    const response = await uploadToBackend(file);
-    if (response && response.status === 200) {
-      // Handle success
+// Prefer the server's reason; without a response the server wasn't reached.
+const failureReason = (error) =>
+  error.response
+    ? error.response.data?.error || error.message
+    : "Could not reach the server. Is the backend running?";
+
+const PdfUploader = ({ isUploading, setIsUploading }) => {
+  // The server keeps the previous document when a new upload fails.
+  const currentFile = useRef(null);
+
+  const handleUpload = async ({ file, onSuccess, onError }) => {
+    setIsUploading(true);
+    try {
+      const response = await uploadToBackend(file);
+      currentFile.current = file.name;
+      message.success(`${file.name} uploaded. You can ask questions now.`);
       onSuccess(response.data);
-    } else {
-      // Handle error
-      onError(new Error("Upload failed"));
+    } catch (error) {
+      console.error("Error uploading file: ", error);
+      const reason = failureReason(error);
+      const stillUsing = currentFile.current
+        ? ` Still using ${currentFile.current}.`
+        : "";
+      message.error(`${file.name}: ${reason}${stillUsing}`, 8);
+      onError(new Error(reason));
+    } finally {
+      setIsUploading(false);
     }
-  },
-  onChange(info) {
-    const { status } = info.file;
-    if (status !== "uploading") {
-      console.log(info.file, info.fileList);
-    }
-    if (status === "done") {
-      message.success(`${info.file.name} file uploaded successfully.`);
-    } else if (status === "error") {
-      message.error(`${info.file.name} file upload failed.`);
-    }
-  },
-  onDrop(e) {
-    console.log("Dropped files", e.dataTransfer.files);
-  },
-};
+  };
 
-const PdfUploader = () => {
   return (
-    <Dragger {...attributes}>
+    <Dragger
+      name="file"
+      accept=".pdf,application/pdf"
+      multiple={false}
+      maxCount={1}
+      disabled={isUploading}
+      customRequest={handleUpload}
+    >
       <p className="ant-upload-drag-icon">
         <InboxOutlined />
       </p>
       <p className="ant-upload-text">
-        Click or drag file to this area to upload
+        Click or drag a PDF to this area to upload
       </p>
       <p className="ant-upload-hint">
-        Support for a single or bulk upload. Strictly prohibited from uploading
-        company data or other banned files.
+        One PDF at a time; a new upload replaces the current one. Do not upload
+        confidential files.
       </p>
     </Dragger>
   );
