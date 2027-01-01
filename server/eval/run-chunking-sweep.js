@@ -7,7 +7,7 @@
 //   node eval/run-chunking-sweep.js --append --configs 500_100,750_100 --runs 2
 // Fold a single run-eval.js result file in as one run of a config:
 //   --import 750_100=eval/results-750-100.json
-// EVAL_BUDGET_USD caps estimated GPT-5 spend for the invocation (see usage-tracker.js).
+// EVAL_BUDGET_USD caps estimated GPT spend for the invocation (see usage-tracker.js).
 
 import dotenv from "dotenv";
 import { fileURLToPath } from "url";
@@ -356,7 +356,7 @@ async function main() {
         const run = await runOne(config, existing + i, judgeModel);
         rawRuns.push(run);
         writeFileSync(OUT_PATH, JSON.stringify(buildOutput(), null, 2));
-        console.log(`Estimated GPT-5 spend so far: $${usageSummary().estimatedCostUsd}`);
+        console.log(`Estimated GPT spend so far: $${usageSummary().estimatedCostUsd}`);
       }
     }
   } catch (err) {
@@ -372,7 +372,7 @@ async function main() {
 
   const output = buildOutput();
   writeFileSync(OUT_PATH, JSON.stringify(output, null, 2));
-  console.log(`\nEstimated GPT-5 usage: ${JSON.stringify(usageSummary())}`);
+  console.log(`\nEstimated GPT usage: ${JSON.stringify(usageSummary())}`);
   console.log("\n=== CHUNKING SWEEP SUMMARY ===");
   console.log(JSON.stringify(output.configSummaries, null, 2));
   console.log(`\nRaw results and summary written to ${OUT_PATH}`);

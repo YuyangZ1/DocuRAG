@@ -1,13 +1,13 @@
 // run-retrieval-compare.js
 // A/B test: vector-only retrieval vs hybrid retrieval (vector + BM25, fused
 // with RRF). Everything else is held fixed: same PDF, same chunking (the
-// default 500/0), same top-4 chunks to the LLM, same prompt, same GPT-5 judge.
+// default 500/0), same top-4 chunks to the LLM, same prompt, same GPT judge.
 //
-// Part 1 — retrieval only (deterministic, no GPT-5 calls):
+// Part 1 — retrieval only (deterministic, no GPT calls):
 //   For every question in qa-dataset.js, does the top-4 context contain the
 //   hand-checked evidence phrases? Reports coverage, strict hit rate, and the
 //   RAG confidence each mode would hand to hybrid-ranker.js.
-// Part 2 — end-to-end answers (GPT-5 generation + GPT-5 judge):
+// Part 2 — end-to-end answers (GPT generation + GPT judge):
 //   RUNS runs per mode, interleaved (vector r1, hybrid r1, vector r2, ...) so
 //   any API drift during the session hits both modes equally.
 //
@@ -15,7 +15,7 @@
 // differ in which chunks they pick, which is exactly what we want to compare.
 //
 // Usage: cd server && node eval/run-retrieval-compare.js [--retrieval-only] [--runs N]
-// EVAL_BUDGET_USD caps estimated GPT-5 spend (see usage-tracker.js).
+// EVAL_BUDGET_USD caps estimated GPT spend (see usage-tracker.js).
 
 import dotenv from "dotenv";
 import { fileURLToPath } from "url";

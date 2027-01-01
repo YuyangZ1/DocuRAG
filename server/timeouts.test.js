@@ -15,7 +15,7 @@ describe("invokeWithTimeout", () => {
     });
     await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
     model = new ChatOpenAI({
-      model: "gpt-5",
+      model: "test-model",
       apiKey: "test-key",
       configuration: { baseURL: `http://127.0.0.1:${server.address().port}/v1` },
     });

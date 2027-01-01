@@ -1,99 +1,128 @@
-# DocuRAG – Hybrid RAG Document Q&A
+# DocuRAG
 
-Upload a PDF, ask questions in plain language, and get an answer with the pages and links it was based on. DocuRAG searches the document and the web in parallel, then combines both answers into one.
+![React 18](https://img.shields.io/badge/React-18-61dafb)
+![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933)
+![MCP](https://img.shields.io/badge/tools-MCP-8a63d2)
+
+**Ask questions about a PDF and get answers you can check.** DocuRAG finds the relevant passages, adds live web results, and shows the page and links behind every answer.
+
+- **Checkable:** every answer lists the PDF pages, original passages and web links it drew on
+- **Complete:** combines your document with live web search in one answer
+- **Dependable:** if web search is unavailable, you still get the answer from your document
+- **Fast to reopen:** uploading the same file again is processed 4.9× faster
+
+[Quick start](#quick-start) · [Results](#results) · [Design notes](docs/DESIGN.md)
 
 <p align="center">
-  <img src="assets/demo.png" width="900" alt="DocuRAG interface"/>
+  <img src="assets/demo.png" width="900" alt="DocuRAG: upload a PDF and ask questions about it"/>
 </p>
-
-## Results
-
-| | |
-|---|---|
-| **86.7%** | answer correctness on 25 hand-written questions, mean of 3 runs |
-| **91%** | correct when supporting evidence was retrieved (253 of 279 graded answers) |
-| **4.9× faster** | repeat document indexing with the Redis cache (924 → 189 ms) |
-| **94% less** | embedding time on repeat uploads (784 → 46 ms) |
-| **78** | automated tests, including simulated outages of each external service |
-
-Answer quality measured with `gpt-5` on a 26-page document, using live API calls. [How it is measured](server/eval/RESULTS.md).
 
 ## Features
 
-- **Hybrid retrieval**: vector search for meaning plus BM25 for exact terms, merged with Reciprocal Rank Fusion
-- **Document + web answers**: fused by how closely the retrieved passages match the question
-- **Checkable sources**: PDF page and passage, plus web links, under every answer
-- **Reliable answers**: every external call has a time limit, and the document answer is returned even if web search is unavailable
-- **Fast repeat uploads**: a Redis cache reuses embeddings, even if the file is renamed
-- **Built-in evaluation**: [repeatable tests](server/eval/RESULTS.md) for answer quality, retrieval and speed
-- **Voice mode**: ask by speaking and hear the answer
+| Feature | What it does |
+|---|---|
+| **Document Q&A** | Upload a PDF and ask in plain language |
+| **Sources** | Expand any answer to see the PDF page, the original passage and the web links |
+| **Hybrid retrieval** | Searches by meaning (vectors) and by exact terms (BM25), then merges both rankings |
+| **Web search** | Adds current information from Google results |
+| **Side-by-side answers** | Compare the document answer with the web answer |
+| **Voice mode** | Ask by speaking and hear the answer |
+| **Clear messages** | Scanned, damaged and non-PDF files are recognised, with the reason shown |
 
-## How It Works
+## Results
 
-```
- Upload PDF ─▶ split into chunks ─▶ vector index + BM25 index
+Answers were graded against hand-written reference answers, using live API calls.
 
- Question ─┬─▶ Document: vector + BM25 ─▶ RRF ─▶ top 4 passages ─▶ GPT ─┐
-           │                                                            ├─▶ fuse ─▶ answer + sources
-           └─▶ Web: MCP tool ─▶ Google results (SerpAPI) ─▶ GPT ────────┘
-```
+| Measure | Result | How it was checked |
+|---|---|---|
+| Answer correctness | **86.7%** | 25 questions on a 26-page document, mean of 3 full runs |
+| Correct when supporting evidence was retrieved | **91%** | 253 of 279 graded answers |
+| Repeat document indexing | **4.9× faster** | 924 → 189 ms, mean of 10 paired runs |
+| Embedding time on repeat uploads | **94% less** | 784 → 46 ms, same 10 runs |
 
-## Tech Stack
+Answer quality was measured with `gpt-5`. Full method: [`server/eval/RESULTS.md`](server/eval/RESULTS.md).
 
-- **Frontend:** React 18, Ant Design
-- **Backend:** Node.js, Express, LangChain, Redis, Model Context Protocol (MCP) SDK
-- **AI and search:** OpenAI (`gpt-6.1-terra`, `text-embedding-3-small`), SerpAPI
-- **Tests:** Vitest, Jest
+## Quality checks
 
-## Run It Locally
+| Check | What is verified |
+|---|---|
+| **78 automated tests** | Cover the server and the interface |
+| **Outage tests** | Redis, OpenAI and web search are each made unavailable; the app must fall back or explain why |
+| **Source accuracy** | Page numbers are traced from the PDF to the final answer |
+| **Input handling** | Empty questions, scanned PDFs and wrong file types get a clear message |
+| **Clean install** | Installed, tested and built from a fresh copy of the repository |
 
-You need Node.js 20+, Redis, and OpenAI and SerpAPI keys.
-
-```bash
-# 1. Install
-npm install --legacy-peer-deps
-cd server && npm install --legacy-peer-deps && cd ..
-
-# 2. Start Redis (macOS)
-brew install redis && brew services start redis
-```
-
-Then create `server/.env`:
+## How it works
 
 ```
-OPENAI_API_KEY=sk-...
-SERPAPI_KEY=...
-REDIS_URL=redis://localhost:6379
+ Upload PDF ─▶ split into passages ─▶ vector index + BM25 index
+
+ Question ─┬─▶ Document: vector + BM25 ─▶ merge ─▶ top 4 passages ─▶ GPT ─┐
+           │                                                              ├─▶ combine ─▶ answer + sources
+           └─▶ Web: MCP tool ─▶ Google results (SerpAPI) ─▶ GPT ──────────┘
 ```
 
-```bash
-# 3. Start the app at http://localhost:3000
-npm run dev
+- **Two searches, one ranking.** Reciprocal Rank Fusion merges by position, so the two scoring scales never need to match.
+- **Content-based cache.** Embeddings are keyed by text, so a renamed file is still recognised.
+- **Time limits everywhere.** No external service can keep a request waiting forever.
+- **Replaceable web search.** Search runs behind the Model Context Protocol (MCP), separate from the chat code.
 
-# Run the backend tests
-cd server && npm test
-```
+## Quick start
 
-## Key Design Choices
+You need Node.js 20+, Redis, and API keys for [OpenAI](https://platform.openai.com/) and [SerpAPI](https://serpapi.com/).
 
-- **Merge by rank, not score.** Vector and BM25 scores use different scales, so RRF combines positions instead.
-- **Cache by content.** Embedding keys hash the text and model name, so re-uploading or renaming a file still hits the cache.
-- **The document answer comes first.** Users still get an answer from their document when web search is unavailable.
-- **Web search sits behind MCP**, so the search provider can change without touching the chat code.
+1. **Install**
 
-More detail, code layout and future ideas: [`docs/DESIGN.md`](docs/DESIGN.md).
+   ```bash
+   npm install --legacy-peer-deps
+   cd server && npm install --legacy-peer-deps && cd ..
+   ```
+
+2. **Start Redis** (macOS)
+
+   ```bash
+   brew install redis && brew services start redis
+   ```
+
+3. **Add your keys** in `server/.env`
+
+   ```
+   OPENAI_API_KEY=sk-...
+   SERPAPI_KEY=...
+   REDIS_URL=redis://localhost:6379
+   ```
+
+4. **Run** and open http://localhost:3000
+
+   ```bash
+   npm run dev
+   ```
+
+> [!TIP]
+> PDFs with selectable text work best. Ask specific questions, then open **Show sources** to check the original passage.
+
+> [!NOTE]
+> Passages are sent to OpenAI and questions to web search, so please use documents you are allowed to share.
+
+## Tech stack
+
+| Layer | Tools |
+|---|---|
+| Frontend | React 18, Ant Design |
+| Backend | Node.js, Express, LangChain, MCP SDK |
+| AI and search | OpenAI (`gpt-6.1-terra`, `text-embedding-3-small`), SerpAPI |
+| Cache | Redis |
+| Tests | Vitest, Jest |
 
 ## Roadmap
 
-- [x] **Hybrid retrieval** — vector + BM25 with rank fusion
-- [x] **Evaluation** — repeatable tests for answers, retrieval and caching
-- [x] **Reliability** — time limits and fallbacks, tested against stalled services
-- [x] **Checkable sources** — PDF pages and web links under every answer
-- [ ] **Adaptive web search** — search the web only when needed
-- [ ] **Broader evaluation** — more document types and models
+- [x] Hybrid retrieval
+- [x] PDF page and web sources under every answer
+- [x] Time limits and fallbacks for every external service
+- [x] Repeatable evaluation of answers, retrieval and speed
+- [ ] Questions across multiple documents
+- [ ] Streaming answers
 
 ## License
 
-Copyright © 2026 Yuyang Zhou. All rights reserved.
-
-This code is published for reading and evaluation only; it is not open source. Copying, modifying, redistributing or reusing it, or presenting any part of it as your own work, requires written permission. See [LICENSE](LICENSE).
+Copyright © 2026 Yuyang Zhou. All rights reserved. Published for reading and evaluation; other use requires written permission. See [LICENSE](LICENSE).

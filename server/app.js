@@ -1,11 +1,11 @@
 // app.js
 // The Express routes. server.js starts them; tests import the app directly.
 
-import express from "express"; //backend API backage
-import cors from "cors"; //允许跨域访问一些API或者一些资源
+import express from "express";
+import cors from "cors"; // Lets the frontend (another port) call this API
 import multer from "multer"; // Import multer
 import crypto from "crypto";
-import { unlink } from "fs/promises";
+import { mkdir, unlink } from "fs/promises";
 import { buildDocIndex, answerFromIndex, UnreadablePdfError } from "./chat.js";
 import chatMCP from "./chat-mcp.js";
 import { hybridRank } from "./hybrid-ranker.js";
@@ -17,7 +17,8 @@ app.use(cors());
 // Configure multer
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
-    cb(null, "uploads/");
+    // Create the folder on first use, so a fresh install works right away.
+    mkdir("uploads", { recursive: true }).then(() => cb(null, "uploads/"), cb);
   },
   // Save under a random name: two users uploading "report.pdf" would
   // otherwise overwrite each other's file on disk.

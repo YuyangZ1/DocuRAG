@@ -1,5 +1,5 @@
 // Calls the real routes over HTTP. Only the OpenAI embeddings are faked.
-import { mkdtemp, mkdir, readdir, rm } from "fs/promises";
+import { mkdtemp, readdir, rm } from "fs/promises";
 import { tmpdir } from "os";
 import { join } from "path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -25,9 +25,9 @@ describe("routes", () => {
   };
 
   beforeAll(async () => {
-    // Uploads are saved relative to the working directory, so use a temporary one.
+    // Uploads are saved relative to the working directory, so use an empty
+    // temporary one, as on a fresh install.
     dir = await mkdtemp(join(tmpdir(), "docurag-routes-"));
-    await mkdir(join(dir, "uploads"));
     process.chdir(dir);
     vi.stubEnv("OPENAI_API_KEY", "test-key");
     vi.stubEnv("REDIS_URL", "redis://127.0.0.1:1");

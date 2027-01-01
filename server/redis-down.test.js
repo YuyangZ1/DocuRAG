@@ -3,9 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { OpenAIEmbeddings } from "@langchain/openai";
 import { CachedEmbeddings } from "./cached-embeddings.js";
 
-// Uses the real Redis client against a port with nothing listening. The mocked
-// tests in cached-embeddings.test.js make connect() reject at once, which hid
-// that the real client retried forever and never reached the fallback.
+// Uses the real Redis client against a port with nothing listening, to check the
+// fallback under real connection behaviour rather than a mock.
 async function unusedPort() {
   const server = createServer();
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));

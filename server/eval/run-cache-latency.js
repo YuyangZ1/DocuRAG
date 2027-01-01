@@ -3,11 +3,11 @@
 // comparison: the SAME document / question run cold (cache flushed) and warm
 // (cache populated), back to back, repeated ROUNDS times.
 //
-// Part 1 — indexing only (no GPT-5): load PDF → split → embed chunks.
+// Part 1 — indexing only (no GPT): load PDF → split → embed chunks.
 //   This is exactly what POST /upload does, and the only step the cache touches.
 //   Load/split/embed are timed separately so the embedding share is visible.
 // Part 2 — full RAG path for one fixed question: build vector store + answer
-//   with GPT-5 (what chat() does), cold vs warm, to show how much of the total
+//   with GPT (what chat() does), cold vs warm, to show how much of the total
 //   the cache can affect once generation is included.
 //
 // Usage: cd server && node eval/run-cache-latency.js

@@ -45,4 +45,4 @@ node eval/run-chunking-sweep.js      # chunk settings
 node eval/run-cache-latency.js       # cache timing
 ```
 
-These scripts call the OpenAI API and use paid credits.
+Place the evaluation document at `server/uploads/hbs-lean-startup.pdf` first. It is a licensed publication, so it is not included here. The scripts call the OpenAI API and use paid credits.

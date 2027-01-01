@@ -7,7 +7,7 @@
 // Measures, per query:
 //   - retrieval quality: does the top-4 retrieved context actually contain
 //     the evidence phrases for the answer? (coverage % + strict hit rate)
-//   - answer correctness: GPT-5-as-judge verdict against the reference answer
+//   - answer correctness: GPT-as-judge verdict against the reference answer
 //   - latency: wall-clock ms for the full chat() call (load+chunk+embed+
 //     retrieve+generate)
 //   - embedding cache hit rate: captured from CachedEmbeddings' own log line,
@@ -239,7 +239,7 @@ async function main() {
     totalWallClockMs: Math.round(totalWallMs),
   };
 
-  // The default config writes results.json (the numbers RESULTS.md cites);
+  // The default config writes results.json;
   // any other chunk config gets its own file so it can't clobber the baseline.
   const { chunkSize, chunkOverlap } = getChunkConfig();
   const outFile =

@@ -1,4 +1,4 @@
-import dotenv from "dotenv"; //.env的文件，需要加这个package才能用
+import dotenv from "dotenv"; // Loads API keys from server/.env
 import { app } from "./app.js";
 
 dotenv.config();
