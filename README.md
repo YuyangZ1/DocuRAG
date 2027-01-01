@@ -12,7 +12,11 @@
 - **Dependable:** your document is answered on its own, independently of web search
 - **Fast to reopen:** uploading the same file again is processed 4.9× faster
 
-**[Live demo](https://docurag-dj3yg5km5q-uc.a.run.app)** · [Quick start](#quick-start) · [Results](#results) · [How it works in detail](docs/DESIGN.md)
+### ▶ [Open the live demo](https://docurag-dj3yg5km5q-uc.a.run.app)
+
+No sign-up needed. Click **Try the sample document**, then **ASK**.
+
+[Results](#results) · [How it works in detail](docs/DESIGN.md) · [Run it locally](#run-it-locally)
 
 <p align="center">
   <img src="assets/demo.png" width="900" alt="DocuRAG answers with the company's 24-hour deadline from PDF page 3 and the 72-hour GDPR rule from the web"/>
@@ -55,7 +59,7 @@ Answer quality was measured with `gpt-5`. Full method: [`server/eval/RESULTS.md`
 
 | Check | What is verified |
 |---|---|
-| **100 automated tests** | Run on every push, covering the server and the interface |
+| **101 automated tests** | Run on every push, covering the server and the interface |
 | **Continuity tests** | Interruptions to Redis, OpenAI and web search are simulated to confirm users still get a clear response |
 | **Source accuracy** | Page numbers are traced from the PDF to the final answer |
 | **Input handling** | Empty questions, scanned PDFs and wrong file types get a clear message |
@@ -76,7 +80,9 @@ Answer quality was measured with `gpt-5`. Full method: [`server/eval/RESULTS.md`
 - **Time limits everywhere.** Every external call has a set limit, which keeps waiting time under control.
 - **Replaceable web search.** Search runs behind the Model Context Protocol (MCP), separate from the chat code.
 
-## Quick start
+## Run it locally
+
+For developers. To just try DocuRAG, use the [live demo](https://docurag-dj3yg5km5q-uc.a.run.app).
 
 You need Node.js 20+, Redis, and API keys for [OpenAI](https://platform.openai.com/) and [SerpAPI](https://serpapi.com/).
 
@@ -98,10 +104,9 @@ You need Node.js 20+, Redis, and API keys for [OpenAI](https://platform.openai.c
    ```
    OPENAI_API_KEY=sk-...
    SERPAPI_KEY=...
-   REDIS_URL=redis://localhost:6379
    ```
 
-4. **Run** and open http://localhost:3000
+4. **Start the app.** It opens in your browser.
 
    ```bash
    npm run dev

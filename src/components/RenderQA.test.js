@@ -48,3 +48,12 @@ test("labels where the answer came from in plain words", () => {
   show({ finalAnswer: "final", strategy: "balanced", confidence: 0.62 });
   expect(screen.getByText("Document + web")).toBeTruthy();
 });
+
+test("turns web citations into links, and leaves other addresses as text", () => {
+  show({
+    finalAnswer: "Within **72 hours** ([from web](https://example.com/art-33)). [x](javascript:alert(1))",
+  });
+  const link = screen.getByRole("link", { name: "from web" });
+  expect(link.getAttribute("href")).toBe("https://example.com/art-33");
+  expect(screen.getAllByRole("link")).toHaveLength(1);
+});

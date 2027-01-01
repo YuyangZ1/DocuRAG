@@ -171,11 +171,32 @@ const strategyLabel = {
   document_only: "Document only",
 };
 
-// The model marks key facts as **bold**. Everything else stays plain text.
-const withBold = (text) =>
+// The model marks key facts as **bold** and may cite a page as [text](address).
+// Everything else stays plain text.
+const withLinks = (text) =>
+  text.split(/(\[[^\]\n]+\]\(https?:\/\/[^\s)]+\))/gi).map((part, i) => {
+    const link = i % 2 && part.match(/^\[(.+)\]\((.+)\)$/);
+    return link ? (
+      <a
+        key={i}
+        href={link[2]}
+        target="_blank"
+        rel="noopener noreferrer"
+        style={{ color: "#22d3ee" }}
+      >
+        {link[1]}
+      </a>
+    ) : (
+      part
+    );
+  });
+
+const formatAnswer = (text) =>
   String(text)
     .split(/\*\*(\S(?:[^*\n]*\S)?)\*\*/g)
-    .map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part));
+    .map((part, i) =>
+      i % 2 ? <strong key={i}>{withLinks(part)}</strong> : <span key={i}>{withLinks(part)}</span>,
+    );
 
 const QAItem = ({ each }) => {
   const [showCandidates, setShowCandidates] = useState(false);
@@ -206,7 +227,7 @@ const QAItem = ({ each }) => {
                 </Tag>
               )}
             </div>
-            <div style={finalAnswerStyle}>{withBold(a.finalAnswer)}</div>
+            <div style={finalAnswerStyle}>{formatAnswer(a.finalAnswer)}</div>
           </div>
         )}
 
@@ -290,7 +311,7 @@ const QAItem = ({ each }) => {
                         <Tag>passage similarity {a.confidence.toFixed(2)}</Tag>
                       )}
                     </div>
-                    <div style={candidateStyleRag}>{withBold(a.ragAnswer)}</div>
+                    <div style={candidateStyleRag}>{formatAnswer(a.ragAnswer)}</div>
                   </div>
                 )}
                 {a.mcpAnswer && a.mcpAnswer !== "N/A" && (
@@ -301,7 +322,7 @@ const QAItem = ({ each }) => {
                         <Tag>w {a.webWeight}</Tag>
                       )}
                     </div>
-                    <div style={candidateStyleMcp}>{withBold(a.mcpAnswer)}</div>
+                    <div style={candidateStyleMcp}>{formatAnswer(a.mcpAnswer)}</div>
                   </div>
                 )}
               </div>
