@@ -6,13 +6,25 @@ Upload a PDF, ask questions in plain language, and get an answer with the pages 
   <img src="assets/demo.png" width="900" alt="DocuRAG interface"/>
 </p>
 
+## Results
+
+| | |
+|---|---|
+| **86.7%** | answer correctness on 25 hand-written questions, mean of 3 runs |
+| **91%** | correct when supporting evidence was retrieved (253 of 279 graded answers) |
+| **4.9× faster** | repeat document indexing with the Redis cache (924 → 189 ms) |
+| **94% less** | embedding time on repeat uploads (784 → 46 ms) |
+| **78** | automated tests, including simulated outages of each external service |
+
+Answer quality measured with `gpt-5` on a 26-page document, using live API calls. [How it is measured](server/eval/RESULTS.md).
+
 ## Features
 
 - **Hybrid retrieval**: vector search for meaning plus BM25 for exact terms, merged with Reciprocal Rank Fusion
 - **Document + web answers**: fused by how closely the retrieved passages match the question
 - **Checkable sources**: PDF page and passage, plus web links, under every answer
 - **Reliable answers**: every external call has a time limit, and the document answer is returned even if web search is unavailable
-- **Fast repeat uploads**: a Redis cache cuts indexing from 924 ms to 189 ms
+- **Fast repeat uploads**: a Redis cache reuses embeddings, even if the file is renamed
 - **Built-in evaluation**: [repeatable tests](server/eval/RESULTS.md) for answer quality, retrieval and speed
 - **Voice mode**: ask by speaking and hear the answer
 

@@ -2,6 +2,19 @@
 
 DocuRAG includes a repeatable test suite for answer quality, retrieval and speed, so changes to the model, prompts or settings can be measured before release.
 
+## Key results
+
+| Metric | Result |
+|---|---|
+| Answer correctness (25 questions, mean of 3 runs) | **86.7%** |
+| Correct when supporting evidence was retrieved (253 of 279 answers) | **91%** |
+| Repeat document indexing | **4.9× faster** (924 → 189 ms) |
+| Embedding time on repeat uploads | **94% less** (784 → 46 ms) |
+| Cache hit rate after the first question | **100%** (212 of 212 passages) |
+| Automated tests | **78**, including simulated service outages |
+
+Answer quality was measured with `gpt-5`.
+
 ## What is measured
 
 | Area | How |

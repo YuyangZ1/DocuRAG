@@ -36,11 +36,3 @@ server/uploads/
 
 # pdf test files
 *.pdf
-# local working notes
-server/eval/private-notes/
-server/eval/TEST-LOG.md
-server/eval/HYBRID-RETRIEVAL.md
-server/eval/*.log
-server/eval/*results*.json
-server/eval/rescore-coverage.js
-server/eval/chunking-benchmark.mjs
